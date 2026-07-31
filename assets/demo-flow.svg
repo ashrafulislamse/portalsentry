@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Coasty Rescue demo flow">
+  <defs>
+    <linearGradient id="brandBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1140"/>
+      <stop offset="1" stop-color="#1b1f58"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5e6ad2"/>
+      <stop offset="1" stop-color="#3f4a9c"/>
+    </linearGradient>
+    <linearGradient id="warn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="ok" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="20" fill="url(#brandBg)"/>
+
+  <!-- Heading -->
+  <g transform="translate(40 56)" fill="#ffffff" font-family="Inter, sans-serif">
+    <text font-size="24" font-weight="600">Coasty Rescue — An end-to-end prior-auth run</text>
+    <text y="28" font-size="13" fill="#8b94e6">Six chaos events · Human-approval gate · Zero selectors rebuilt</text>
+  </g>
+
+  <!-- Step boxes -->
+  <g font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="#ffffff">
+    <g transform="translate(40 130)">
+      <rect width="160" height="120" rx="14" fill="#161a4d" stroke="#3f4a9c"/>
+      <text x="14" y="26" fill="#8b94e6">01 · EHR</text>
+      <text x="14" y="58" font-size="14" font-weight="600" fill="#ffffff">Open patient</text>
+      <text x="14" y="80" font-size="11" fill="#cfd3f0">Read demographics,</text>
+      <text x="14" y="96" font-size="11" fill="#cfd3f0">diagnosis, orders</text>
+    </g>
+
+    <g transform="translate(220 130)">
+      <rect width="160" height="120" rx="14" fill="#161a4d" stroke="#3f4a9c"/>
+      <text x="14" y="26" fill="#8b94e6">02 · Portal</text>
+      <text x="14" y="58" font-size="14" font-weight="600" fill="#ffffff">Open form</text>
+      <text x="14" y="80" font-size="11" fill="#cfd3f0">Begin fill — fields</text>
+      <text x="14" y="96" font-size="11" fill="#cfd3f0">clicked + typed</text>
+    </g>
+
+    <g transform="translate(400 130)">
+      <rect width="160" height="120" rx="14" fill="url(#warn)"/>
+      <text x="14" y="26" fill="#fef3c7">03 · Chaos</text>
+      <text x="14" y="58" font-size="14" font-weight="600" fill="#1a1300">Six mutations</text>
+      <text x="14" y="80" font-size="11" fill="#3a2400">Button moves, label</text>
+      <text x="14" y="96" font-size="11" fill="#3a2400">changes, modal pops…</text>
+    </g>
+
+    <g transform="translate(580 130)">
+      <rect width="160" height="120" rx="14" fill="url(#brand)"/>
+      <text x="14" y="26" fill="#dde0f5">04 · Adapt</text>
+      <text x="14" y="58" font-size="14" font-weight="600" fill="#ffffff">Coasty recovers</text>
+      <text x="14" y="80" font-size="11" fill="#e3e6f5">Re-reads screen from</text>
+      <text x="14" y="96" font-size="11" fill="#e3e6f5">pixels, finds intent</text>
+    </g>
+
+    <g transform="translate(760 130)">
+      <rect width="160" height="120" rx="14" fill="#161a4d" stroke="#3f4a9c"/>
+      <text x="14" y="26" fill="#8b94e6">05 · Human</text>
+      <text x="14" y="58" font-size="14" font-weight="600" fill="#ffffff">Approve &amp; Submit</text>
+      <text x="14" y="80" font-size="11" fill="#cfd3f0">MD signs the form,</text>
+      <text x="14" y="96" font-size="11" fill="#cfd3f0">agent clicks Submit.</text>
+    </g>
+
+    <g transform="translate(940 130)">
+      <rect width="220" height="120" rx="14" fill="url(#ok)"/>
+      <text x="14" y="26" fill="#dcfce7">06 · Capture</text>
+      <text x="14" y="58" font-size="14" font-weight="600" fill="#052e16">Reference number</text>
+      <text x="14" y="78" font-size="14" font-family="ui-monospace, monospace" fill="#052e16" font-weight="700">AC-0842-4523</text>
+      <text x="14" y="100" font-size="11" fill="#0a3a1a">Prior auth filed.</text>
+    </g>
+  </g>
+
+  <!-- Connectors -->
+  <g stroke="#5e6ad2" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M 200 190 L 220 190" marker-end="url(#arrow)"/>
+    <path d="M 380 190 L 400 190" marker-end="url(#arrow)"/>
+    <path d="M 560 190 L 580 190" marker-end="url(#arrow)"/>
+    <path d="M 740 190 L 760 190" marker-end="url(#arrow)"/>
+    <path d="M 920 190 L 940 190" marker-end="url(#arrow)"/>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5e6ad2"/>
+    </marker>
+  </defs>
+</svg>

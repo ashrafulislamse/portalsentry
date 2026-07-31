@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5e6ad2"/>
+      <stop offset="1" stop-color="#3f4a9c"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="180" height="180" rx="38" fill="url(#bg)"/>
+  <!-- Heartbeat trace -->
+  <path d="M 22 100 L 50 100 L 62 84 L 74 124 L 86 56 L 98 138 L 110 92 L 122 100 L 158 100"
+        fill="none" stroke="#ff5470" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bolt -->
+  <g transform="translate(108 22) rotate(8)">
+    <path d="M 56 0 L 18 64 L 44 64 L 30 108 L 80 38 L 56 38 Z"
+          fill="#ffffff"
+          stroke="#262d6c"
+          stroke-width="3"
+          stroke-linejoin="round"/>
+  </g>
+</svg>

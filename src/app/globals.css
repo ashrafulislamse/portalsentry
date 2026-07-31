@@ -1,0 +1,399 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   COASTY RESCUE — DESIGN SYSTEM
+   Three postures per design.md:
+     - Posture A (default :root) — Dark Ops (Linear-style)
+     - Posture B (.posture-clinical) — Warm Clinical (Headspace-style)
+     - Posture C (.posture-legacy) — Ugly Legacy 2010 payer portal
+   Each posture fully resets the shadcn CSS variables so every
+   shadcn component adapts automatically.
+   ============================================================ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand + status tokens (shared across postures, used as utilities) */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-chaos: var(--chaos);
+
+  /* Surface ladder (ops posture) */
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-canvas-deep: var(--canvas-deep);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+  --font-heading: var(--font-inter);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ============================================================
+   POSTURE A — Light Ops (default)
+   Linear-light verified tokens (per light-theme-research.md).
+   White canvas, hairline borders, no drop shadows, lavender
+   brand accent + lavender primary CTA. All of Linear's discipline
+   transfers — only the dark tokens are swapped for light.
+   ============================================================ */
+:root {
+  --background: #fafafa;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f6f6;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f5f6f6;
+  --muted-foreground: #62666d;
+  --accent: #f5f6f6;
+  --accent-foreground: #1a1a1a;
+  --destructive: #d83a3a;
+  --border: #e6e6e6;
+  --input: #e6e6e6;
+  --ring: #5e6ad2;
+
+  /* Surface ladder (light) */
+  --surface-1: #ffffff;
+  --surface-2: #f9f9f9;
+  --surface-3: #f5f6f6;
+  --surface-4: #eeefef;
+  --canvas-deep: #f5f6f6;
+
+  /* Brand + status (darkened for light-bg legibility) */
+  --brand: #5e6ad2;
+  --brand-hover: #4d59b8;
+  --success: #1a8a3c;
+  --warning: #b5851a;
+  --danger: #d83a3a;
+  --chaos: #b5851a;
+
+  --radius: 0.5rem;
+}
+
+/* ============================================================
+   POSTURE B — Warm Clinical (Headspace-style)
+   Warm cream canvas, huggable radii, calm. For EHR / patient.
+   ============================================================ */
+.posture-clinical {
+  --background: #f9f4f2;
+  --foreground: #2d2c2b;
+  --card: #ffffff;
+  --card-foreground: #2d2c2b;
+  --popover: #ffffff;
+  --popover-foreground: #2d2c2b;
+  --primary: #0061ef;
+  --primary-foreground: #ffffff;
+  --secondary: #f2ede9;
+  --secondary-foreground: #2d2c2b;
+  --muted: #f2ede9;
+  --muted-foreground: #63605d;
+  --accent: #f2ede9;
+  --accent-foreground: #2d2c2b;
+  --destructive: #d83a3a;
+  --border: #e2ded9;
+  --input: #d0d0d0;
+  --ring: #0061ef;
+
+  --surface-1: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #ffffff;
+  --surface-4: #ffffff;
+  --canvas-deep: #f2ede9;
+
+  --brand: #0061ef;
+  --brand-hover: #0050c9;
+  --success: #1a8a3c;
+  --warning: #c98a00;
+  --danger: #d83a3a;
+  --chaos: #c98a00;
+
+  --radius: 0.75rem;
+}
+
+/* ============================================================
+   POSTURE C — Ugly Legacy (2010 payer portal)
+   Harsh white, pure black, Arial, sharp 2px radius, heavy borders.
+   Deliberately breaks our system — this IS the contrast that sells the demo.
+   ============================================================ */
+.posture-legacy {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #0070f3;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #000000;
+  --muted: #f0f0f0;
+  --muted-foreground: #555555;
+  --accent: #e6f0ff;
+  --accent-foreground: #003a80;
+  --destructive: #c00;
+  --border: #cccccc;
+  --input: #cccccc;
+  --ring: #0070f3;
+
+  --surface-1: #ffffff;
+  --surface-2: #f7f7f7;
+  --surface-3: #f0f0f0;
+  --surface-4: #e8e8e8;
+  --canvas-deep: #e8e8e8;
+
+  --brand: #0070f3;
+  --brand-hover: #0058c4;
+  --success: #2a8a2a;
+  --warning: #b58b00;
+  --danger: #c00;
+  --chaos: #b58b00;
+
+  --radius: 0.125rem;
+}
+
+/* ============================================================
+   BASE LAYER
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    font-feature-settings: "cv01", "ss03";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Mono for codes/IDs — tabular figures */
+  .font-mono,
+  [class*="font-mono"] {
+    font-feature-settings: "tnum";
+  }
+}
+
+/* ============================================================
+   POSTURE-SPECIFIC OVERRIDES
+   shadcn components read CSS vars, but a few need explicit tweaks
+   to match the design exactly.
+   ============================================================ */
+
+/* Clinical posture: pill buttons, generous card radius, warm shadows-as-borders */
+.posture-clinical {
+  font-feature-settings: normal;
+}
+.posture-clinical [data-slot="button"]:not([data-size="icon"]):not([data-size="icon-xs"]):not([data-size="icon-sm"]):not([data-size="icon-lg"]) {
+  border-radius: 9999px;
+}
+.posture-clinical [data-slot="card"] {
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgba(45, 44, 43, 0.04);
+}
+.posture-clinical [data-slot="input"],
+.posture-clinical [data-slot="textarea"] {
+  border-radius: 0.5rem;
+}
+
+/* Legacy posture: Arial, cramped, sharp corners, heavy borders, dated blue */
+.posture-legacy {
+  font-family: Arial, Helvetica, sans-serif;
+}
+.posture-legacy [data-slot="card"] {
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.posture-legacy [data-slot="button"] {
+  border-radius: 0.1875rem;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.posture-legacy [data-slot="button"][data-variant="default"],
+.posture-legacy [data-slot="button"]:not([data-variant]) {
+  background: linear-gradient(#0070f3, #0060d8);
+  color: #ffffff;
+  border: 1px solid #0058c4;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+.posture-legacy [data-slot="input"],
+.posture-legacy [data-slot="textarea"] {
+  border-radius: 0.1875rem;
+  border: 1px solid var(--border);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+
+/* Hairline border helper — follows the posture's --border token */
+.border-hairline {
+  border-color: var(--border);
+}
+
+/* Mono label / eyebrow */
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 510;
+}
+
+/* Tabular figures for numeric columns */
+.tnum {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom scrollbar (light) */
+.dark-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.dark-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+}
+.dark-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* Chaos flash animation — amber pulse on affected element */
+@keyframes chaos-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(242, 201, 76, 0);
+  }
+  30% {
+    box-shadow: 0 0 0 3px rgba(242, 201, 76, 0.55);
+  }
+}
+.chaos-flash {
+  animation: chaos-flash 1.2s ease-out;
+}
+
+/* Pulsing live indicator */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-pulse {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+/* Approval gate gentle pulse when active */
+@keyframes gate-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(39, 166, 68, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(39, 166, 68, 0.18);
+  }
+}
+.gate-pulse {
+  animation: gate-pulse 2.4s ease-in-out infinite;
+}
+
+/* Shimmer skeleton for loading states */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 25%,
+    color-mix(in oklch, var(--accent), var(--background) 50%) 50%,
+    var(--accent) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Scan line overlay for live browser view */
+@keyframes scan-line {
+  0% { transform: translateY(-100%); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+.scan-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--brand), transparent 60%),
+    transparent
+  );
+  animation: scan-line 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Smooth focus-visible ring */
+*:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Select arrow cleanup */
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2362666d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 4px center;
+  padding-right: 20px;
+}

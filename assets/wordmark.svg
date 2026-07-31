@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 120" width="540" height="120" role="img" aria-label="Coasty Rescue">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5e6ad2"/>
+      <stop offset="1" stop-color="#3f4a9c"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5470"/>
+      <stop offset="1" stop-color="#ff3a5a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mark -->
+  <g transform="translate(20 20)">
+    <rect x="0" y="0" width="80" height="80" rx="18" fill="url(#bg)"/>
+    <!-- Heartbeat trace -->
+    <path d="M 8 50 L 22 50 L 28 40 L 34 60 L 40 28 L 46 64 L 52 46 L 58 50 L 72 50"
+          fill="none" stroke="url(#pulse)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Bolt -->
+    <g transform="translate(46 8) rotate(8)">
+      <path d="M 18 0 L 6 36 L 16 36 L 11 60 L 32 22 L 22 22 Z"
+            fill="#ffffff"
+            stroke="#262d6c"
+            stroke-width="2"
+            stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- Wordmark -->
+  <g transform="translate(124 60)" fill="#0d1140">
+    <text x="0" y="0" font-family="Inter, system-ui, -apple-system, sans-serif"
+          font-size="34" font-weight="700" letter-spacing="-0.02em">
+      Coasty Rescue
+    </text>
+    <text x="0" y="26" font-family="Inter, system-ui, -apple-system, sans-serif"
+          font-size="13" font-weight="500" letter-spacing="0.08em" fill="#5e6ad2">
+      PRIOR AUTH THAT SURVIVES THE CHAOS
+    </text>
+  </g>
+</svg>

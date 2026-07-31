@@ -1,0 +1,69 @@
+# ==============================================================================
+# Coasty Rescue — .gitignore
+# Top-level Node / Next.js ignores. The root of this repo IS the project root
+# — no more nested `web/` subdirectory.
+# ==============================================================================
+
+# --- Node / Next.js ----------------------------------------------------------
+node_modules/
+.next/
+out/
+build/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- env files (NEVER commit secrets) ----------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Diagnostics / probes (debug scripts I added during the build) ------------
+probe.mjs
+probe-screenshot.png
+tsc.log
+temp_*.log
+
+# --- Misc --------------------------------------------------------------------
+.DS_Store
+*.pem
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Leftover from the flatten — remove this when you've cleaned up your
+# local checkout.  (Safe to gitignore so it never ships.)
+_old-web-subfolder-to-delete/
+/web/
+
+# --- Editor noise ------------------------------------------------------------
+.idea/
+.vscode/
+.fleet/
+*.swp
+*~
+*.bak
+*.orig
+.coasty-rescue-private/
+
+# --- OS noise ----------------------------------------------------------------
+Thumbs.db
+desktop.ini
+
+# --- Toolchain ---------------------------------------------------------------
+/coverage
+/dist
+
+# --- Private planning notes (kept locally — never part of the public repo) ---
+# These are the user's personal work-in-progress design files. They live at
+# the repo root as plain Markdown for local reference, but they must NOT
+# ship to a public repo.  The polished public-facing content lives in /docs/.
+brief.md
+notes.md
+project-plan.md
+ideas.md
+light-theme-research.md
+design.md

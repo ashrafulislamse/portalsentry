@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Coasty Rescue">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5e6ad2"/>
+      <stop offset="1" stop-color="#3f4a9c"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3e6f5"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff5470"/>
+      <stop offset="1" stop-color="#ff3a5a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded square background — the "screen" -->
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#bg)"/>
+
+  <!-- Subtle inner stroke for definition -->
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="none"
+        stroke="#0d1140" stroke-opacity="0.18" stroke-width="2"/>
+
+  <!-- Radar scan arcs — "Coasty is scanning the screen" -->
+  <g stroke="#ffffff" stroke-opacity="0.16" fill="none" stroke-linecap="round">
+    <path d="M 56 192 A 80 80 0 0 1 184 96" stroke-width="3"/>
+    <path d="M 76 212 A 100 100 0 0 1 204 84" stroke-width="2"/>
+    <path d="M 36 172 A 60 60 0 0 1 164 108" stroke-width="2"/>
+  </g>
+
+  <!-- Heartbeat / vital-sign trace — healthcare anchor -->
+  <g fill="none" stroke="url(#pulse)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 56 144
+             L 80 144
+             L 92 124
+             L 100 168
+             L 108 100
+             L 116 184
+             L 124 132
+             L 136 144
+             L 200 144"/>
+  </g>
+
+  <!-- Bold lightning bolt — the rescue, the action, the Coasty -->
+  <g transform="translate(118 44) rotate(8)">
+    <path d="M 30 0 L 8 60 L 28 60 L 18 100 L 56 36 L 36 36 Z"
+          fill="url(#bolt)"
+          stroke="#262d6c"
+          stroke-width="3"
+          stroke-linejoin="round"/>
+    <!-- Bolt highlight -->
+    <path d="M 30 6 L 14 56 L 28 56 L 22 84 L 48 40 L 36 40 Z"
+          fill="#ffffff" fill-opacity="0.15"/>
+  </g>
+</svg>

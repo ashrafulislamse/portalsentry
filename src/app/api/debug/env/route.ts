@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+import { publicBaseUrl } from "@/lib/url";
+
+export const dynamic = "force-dynamic";
+
+// GET /api/debug/env
+// Returns the resolved public base URL + the env vars that contribute to it.
+// This is the source of truth for "which URL is Coasty actually given?".
+// Verifies the Vercel-deployment URL contract without exposing secrets.
+export async function GET() {
+  const resolved = publicBaseUrl();
+  const portalUrl = `${resolved}/portal?chaos=auto&live=1&patient=john-doe`;
+  const ehrUrl = `${resolved}/patient/john-doe`;
+
+  return NextResponse.json({
+    resolved_base_url: resolved,
+    portal_url_coasty_will_visit: portalUrl,
+    ehr_url_coasty_will_visit: ehrUrl,
+    sources: {
+      NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL ?? null,
+      NEXT_PUBLIC_PRODUCTION_URL: process.env.NEXT_PUBLIC_PRODUCTION_URL ?? null,
+      VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL ?? null,
+      VERCEL_URL: process.env.VERCEL_URL ?? null,
+      VERCEL_ENV: process.env.VERCEL_ENV ?? null,
+      NODE_ENV: process.env.NODE_ENV ?? null,
+    },
+    coasty_mode: {
+      server: process.env.COASTY_API_KEY ? "live" : "sim",
+      public: process.env.NEXT_PUBLIC_COASTY_MODE ?? null,
+      base_url: process.env.COASTY_API_BASE_URL ?? "https://api.coasty.ai",
+    },
+  });
+}
