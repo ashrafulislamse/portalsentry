@@ -278,12 +278,18 @@ function TopBar({
               "size-1.5 rounded-full",
               coastyModePublic === "live"
                 ? "bg-success live-pulse"
-                : coastyModePublic === "test"
+                : coastyModePublic === "test" || coastyModePublic === "vps"
                   ? "bg-brand"
                   : "bg-warning",
             )}
           />
-          Coasty {coastyModePublic === "live" ? "connected" : coastyModePublic === "test" ? "sandbox" : "sim mode"}
+          {coastyModePublic === "vps"
+            ? "Runner self-hosted"
+            : coastyModePublic === "live"
+              ? "Coasty connected"
+              : coastyModePublic === "test"
+                ? "Coasty sandbox"
+                : "Coasty sim mode"}
         </div>
         <button
           onClick={onToggleFullscreen}

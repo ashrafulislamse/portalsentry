@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cancelLiveRun, machineIdForRun, teardownMachine, parseCoastyRunId } from "@/lib/live-run";
+import { cancelVpsRun } from "@/lib/vps-run";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,11 @@ export async function POST(req: NextRequest) {
       { error: "Missing runId parameter" },
       { status: 400 },
     );
+  }
+
+  if (runId.startsWith("vps-")) {
+    await cancelVpsRun(runId);
+    return NextResponse.json({ ok: true, runId, cancelled: true });
   }
 
   if (runId.startsWith("live-")) {

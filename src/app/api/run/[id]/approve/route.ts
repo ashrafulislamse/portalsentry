@@ -3,6 +3,7 @@ import { approveRun, getRun, completeRun, appendStep } from "@/lib/run-registry"
 import { getPatient } from "@/lib/data";
 import { buildSimSubmitPlan, coastyMode } from "@/lib/coasty";
 import { resumeLiveRun, machineIdForRun, teardownMachine } from "@/lib/live-run";
+import { resumeVpsRun } from "@/lib/vps-run";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,25 @@ export async function POST(
     return NextResponse.json({ error: "Run not found" }, { status: 404 });
   }
   approveRun(id, approver);
+
+  if (id.startsWith("vps-")) {
+    try {
+      await resumeVpsRun(id);
+      appendStep(id, {
+        actor: "human",
+        phase: "submitting",
+        action: "Human approval granted",
+        result: `Approved by ${approver} — resuming the VPS browser-use agent`,
+        detail: "POST /runs/{id}/resume sent to the self-hosted runner.",
+      });
+    } catch (e) {
+      return NextResponse.json(
+        { error: `Resume failed: ${e instanceof Error ? e.message : String(e)}` },
+        { status: 502 },
+      );
+    }
+    return NextResponse.json({ ok: true, approvedBy: approver, mode: "vps" });
+  }
 
   if (id.startsWith("live-")) {
     try {

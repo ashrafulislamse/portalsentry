@@ -6,25 +6,33 @@ import { publicBaseUrl } from "./url";
 // server. The client gets the matching value passed down as a prop or via
 // the NEXT_PUBLIC_COASTY_MODE env var set during build.
 //
-// Two modes:
-//   1. LIVE  — COASTY_API_KEY is set; calls the real Coasty API.
-//   2. SIM   — choreographed simulation that replays the exact demo narrative.
+// Modes:
+//   0. VPS  — VPS_RUNNER_URL + VPS_RUNNER_KEY are set; runs the prior-auth
+//             mission on a self-hosted browser-use runner (OSS provider, $0
+//             per run — only LLM tokens).
+//   1. LIVE — COASTY_API_KEY is set; calls the real Coasty API.
+//   2. TEST — a sk-coasty-test-* sandbox key: real API lifecycle, mocked VMs.
+//   3. SIM  — choreographed simulation that replays the exact demo narrative.
 //
-// This is the demo's safety net: when COASTY_API_KEY is missing or the live
-// API is unreachable, the sim produces the same stream of AgentSteps a real
-// run would, including every chaos recovery.
+// This is the demo's safety net: when no runner/key is available or the
+// upstream API is unreachable, the sim produces the same stream of AgentSteps
+// a real run would, including every chaos recovery.
 
 const COASTY_KEY = process.env.COASTY_API_KEY ?? "";
+const VPS_RUNNER_URL = process.env.VPS_RUNNER_URL ?? "";
+const VPS_RUNNER_KEY = process.env.VPS_RUNNER_KEY ?? "";
 
-export type CoastyMode = "live" | "test" | "sim";
+export type CoastyMode = "vps" | "live" | "test" | "sim";
 
 // "test" = a sk-coasty-test-* sandbox key: real API lifecycle, mocked VMs,
 // $0 billing. Honest banner matters for the demo — never label it "live".
-export const coastyMode: CoastyMode = COASTY_KEY
-  ? COASTY_KEY.startsWith("sk-coasty-test-")
-    ? "test"
-    : "live"
-  : "sim";
+export const coastyMode: CoastyMode = VPS_RUNNER_URL && VPS_RUNNER_KEY
+  ? "vps"
+  : COASTY_KEY
+    ? COASTY_KEY.startsWith("sk-coasty-test-")
+      ? "test"
+      : "live"
+    : "sim";
 
 /**
  * Public variant of coastyMode for client code. We package the resolved

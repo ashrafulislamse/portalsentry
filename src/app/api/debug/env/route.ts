@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { publicBaseUrl } from "@/lib/url";
 import { coastyMode } from "@/lib/coasty";
+import { vpsModeEnabled } from "@/lib/vps-run";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,12 @@ export async function GET() {
           : null,
       public: process.env.NEXT_PUBLIC_COASTY_MODE ?? null,
       base_url: process.env.COASTY_API_BASE_URL ?? "https://coasty.ai",
+    },
+    vps_runner: {
+      enabled: vpsModeEnabled,
+      url_set: Boolean(process.env.VPS_RUNNER_URL),
+      key_set: Boolean(process.env.VPS_RUNNER_KEY),
+      app_url_override: process.env.VPS_APP_URL ?? null,
     },
   });
 }

@@ -17,7 +17,7 @@ declare global {
 // Snapshot returned by GET /api/run/[id]/status for live runs.
 interface LiveStatusSnapshot {
   id: string;
-  mode: "live" | "test" | "sim";
+  mode: "vps" | "live" | "test" | "sim";
   coastyRunId?: string;
   status?: string;
   phase?: RunPhase;
@@ -82,9 +82,15 @@ export function useLiveStream() {
     store.pushStep({
       actor: "coasty",
       phase: "initializing",
-      action: "Provisioning Coasty cloud desktop…",
-      result: "Requesting a managed Linux VM from the Coasty API",
-      detail: "POST /v1/machines → poll until running → POST /v1/runs.",
+      action: coastyModePublic === "vps"
+        ? "Connecting to self-hosted VPS runner…"
+        : "Provisioning Coasty cloud desktop…",
+      result: coastyModePublic === "vps"
+        ? "Dispatching the prior-auth mission to the browser-use agent"
+        : "Requesting a managed Linux VM from the Coasty API",
+      detail: coastyModePublic === "vps"
+        ? "POST /runs (mode: priorauth) → browser-use + Chromium under Xvfb."
+        : "POST /v1/machines → poll until running → POST /v1/runs.",
     });
 
     let runId: string;
@@ -98,15 +104,15 @@ export function useLiveStream() {
       if (!res.ok) throw new Error(data.error ?? `Start failed: ${res.status}`);
       runId = data.runId as string;
 
-      // Server couldn't reach the Coasty API and fell back to the choreographed
+      // Server couldn't reach the provider and fell back to the choreographed
       // sim so the demo keeps working. Say so, honestly, in the stream.
       if (data.fallback) {
         store.pushStep({
           actor: "system",
           phase: "initializing",
-          action: "Coasty API unreachable — running sim fallback",
+          action: "Agent runner unavailable — running sim fallback",
           result: (data.fallbackReason ?? "Live start failed").slice(0, 200),
-          detail: "Same UI, same contract; will use the real API when it recovers.",
+          detail: "Same UI, same contract; will retry the real runner next launch.",
         });
       }
     } catch (e) {
@@ -182,10 +188,15 @@ export function useLiveStream() {
           });
         }
 
-        // Latest screenshot frame → live browser view
+        // Latest screenshot frame → live browser view. Coasty ships raw
+        // base64 (PNG); the VPS runner ships a full data: URL (JPEG).
         for (const frame of snap.newScreenshots ?? []) {
           lastFrameIndex = Math.max(lastFrameIndex, frame.index);
-          store.setScreenshot(`data:image/png;base64,${frame.image_b64}`);
+          store.setScreenshot(
+            frame.image_b64.startsWith("data:")
+              ? frame.image_b64
+              : `data:image/png;base64,${frame.image_b64}`,
+          );
         }
 
         if (snap.awaitingHuman) {

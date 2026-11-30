@@ -75,15 +75,16 @@ The portal has an **automatic** mode (`?chaos=auto` fires the full sequence) and
 
 ## How it works
 
-PortalSentry runs in **three modes with one contract** — the UI, the API routes, and the audit trail are identical in all three:
+PortalSentry runs in **four modes with one contract** — the UI, the API routes, and the audit trail are identical in all of them:
 
 | Mode | Trigger | Behavior | Cost |
 |------|---------|----------|------|
-| **sim** | no key set — **or** fallback when the API is unreachable | Deterministic choreographed run, zero dependencies | $0 |
+| **sim** | nothing set — **or** fallback when a provider is unreachable | Deterministic choreographed run, zero dependencies | $0 |
+| **vps** | `VPS_RUNNER_URL` + `VPS_RUNNER_KEY` | Real run on a **self-hosted browser-use runner** (your own VPS, OSS agent) | $0 + LLM tokens |
 | **test** | `sk-coasty-test-*` key | Real API lifecycle against Coasty's sandbox — mocked VMs, deterministic runs, CI-safe | $0 |
 | **live** | `sk-coasty-live-*` key | Real run on a managed Coasty cloud desktop | ~$0.05/step |
 
-**The public deployment at [portalsentry.vercel.app](https://portalsentry.vercel.app) runs in sandbox (test) mode** — the real Coasty run lifecycle at $0 — and automatically degrades to the choreographed sim whenever the Coasty API is unreachable, so the demo always completes.
+**The public deployment at [portalsentry.vercel.app](https://portalsentry.vercel.app) runs in sandbox (test) mode** — the real Coasty run lifecycle at $0 — and automatically degrades to the choreographed sim whenever the Coasty API is unreachable, so the demo always completes. The same app can also be pointed at the self-hosted runner (vps mode) by setting two env vars — see [Self-hosted runner mode](#self-hosted-runner-mode-vps).
 
 ### Sim mode (no key set)
 
@@ -102,6 +103,19 @@ Mission Control talks to the **real Coasty REST API** (`https://coasty.ai/v1`, s
 5. Cancel/finish tears the machine down (`DELETE /v1/machines/{id}`); the TTL is the backstop.
 
 Live cost: **$0.05/step** on the v5 engine (~30–50 steps ≈ **$1.50–2.50 per run**) plus pennies of machine runtime. Test keys never bill. Sign up at [coasty.ai/developers](https://coasty.ai/developers).
+
+### Self-hosted runner mode (vps)
+
+PortalSentry is not locked to one vendor. Set two env vars and the same Mission Control drives a **browser-use** agent (MIT-licensed OSS) on your own hardware:
+
+```bash
+VPS_RUNNER_URL=http://127.0.0.1:8787   # the runner's base URL
+VPS_RUNNER_KEY=<same value as the runner's RUNNER_KEY>
+```
+
+The runner is a small FastAPI service that pairs [browser-use](https://github.com/browser-use/browser-use) with a headful Chromium under Xvfb and any LiteLLM-compatible model (we use Fireworks GLM Flash). It exposes a Coasty-shaped contract — `POST /runs`, `GET /runs/{id}`, `GET /runs/{id}/screenshot`, `POST /runs/{id}/resume`, `DELETE /runs/{id}` — so the status, approval-gate, screenshot-stream, and audit-mirror code paths are shared with the managed provider. The human-approval pause is enforced inside the runner's agent prompt: the agent must emit `await human approval` before Submit, and the run stalls until `/resume` is called.
+
+Run ids are prefixed `vps-…` and the UI honestly relabels itself: the browser pane says **browser-use VPS browser**, the status pill reads **Runner self-hosted**, and the audit report credits steps to **browser-use** instead of Coasty.
 
 ## Quick start
 
@@ -166,7 +180,7 @@ portalsentry/                       ← this repo's root
 A mermaid diagram and deeper component description live in [`docs/architecture.md`](./docs/architecture.md). The short version:
 
 - **Next.js 16** (App Router, Turbopack) + React 19 + Tailwind v4 + framer-motion 12 + Zustand 5.
-- **Mission Control**: client-side Zustand store fed by stateless polling of `/api/run/[id]/status` (sim registry for `sim-…` runs, Coasty proxy for `live-…`/`test-…` runs) — no long-lived SSE, so it survives serverless invocation boundaries on Vercel.
+- **Mission Control**: client-side Zustand store fed by stateless polling of `/api/run/[id]/status` (sim registry for `sim-…` runs, self-hosted-runner proxy for `vps-…` runs, Coasty proxy for `live-…` runs) — no long-lived SSE, so it survives serverless invocation boundaries on Vercel.
 - **Portal**: a `"use client"` page with deliberate chaos triggers exposed both as URL params and a manual panel.
 - **Confirmation page** (`/portal/confirmation`): a real page (not a JS alert) where the agent reads back the captured reference number.
 - **Audit**: full timestamped trail of every agent step, every chaos event, and every recovery — rendered at `/report/latest`.
@@ -175,9 +189,12 @@ A mermaid diagram and deeper component description live in [`docs/architecture.m
 
 | Variable | Required | Default | Effect |
 |----------|----------|---------|--------|
+| `VPS_RUNNER_URL` | only for vps | — | Server-side. Base URL of your self-hosted browser-use runner (e.g. `http://127.0.0.1:8787`). Setting it + `VPS_RUNNER_KEY` switches the app to vps mode. |
+| `VPS_RUNNER_KEY` | only for vps | — | Server-side. Shared secret; must match the runner's `RUNNER_KEY` env var. |
+| `VPS_APP_URL` | no | public base URL | Optional override: app base URL as reachable *from the runner's* network (e.g. a docker bridge IP when both share a host). |
 | `COASTY_API_KEY` | only for live/test | — | Server-side. Enables real Coasty Runs API (machines + durable runs). `sk-coasty-test-*` = sandbox ($0), `sk-coasty-live-*` = production. Sign up at <https://coasty.ai/developers>. |
 | `COASTY_API_BASE_URL` | only for live/test |  `https://coasty.ai` | Override only if you proxy Coasty through your own gateway. |
-| `NEXT_PUBLIC_COASTY_MODE` | no | derived from key prefix | Client-visible mode badge (`live` / `test` / `sim`). Auto-detected; set only to pin a banner for deploy previews. |
+| `NEXT_PUBLIC_COASTY_MODE` | no | derived from env | Client-visible mode badge (`vps` / `live` / `test` / `sim`). Auto-detected; set only to pin a banner for deploy previews. |
 | `NEXT_PUBLIC_BASE_URL` | sometimes | — | Hard override for the base URL the Coasty agent visits. Highest priority in `publicBaseUrl()`. |
 | `NEXT_PUBLIC_PRODUCTION_URL` | sometimes | — | Pinned production URL override. |
 | `VERCEL_PROJECT_PRODUCTION_URL` | auto on Vercel | — | Vercel sets this automatically for production deployments. |
@@ -192,10 +209,10 @@ See [`docs/DEPLOY_URL_FIX.md`](./docs/DEPLOY_URL_FIX.md) for diagnosing "agent h
 | Route | Method | Purpose |
 |-------|--------|---------|
 | `/api/patient/[id]` | GET | Synthetic patient JSON. |
-| `/api/run/start` | POST | Launch a real Coasty run (`live-…`) or seed a sim run (`sim-…`); returns `runId` + master prompt. |
-| `/api/run/[id]/status` | GET | Unified poll: sim registry state, or a live proxy of run status + new log steps + new screenshots (cursor-based). |
-| `/api/run/[id]/approve` | POST | Record human approval; live mode resumes the paused Coasty run (`POST /v1/runs/{id}/resume`). |
-| `/api/run/cancel` | POST | Cancel an active run + tear down its managed machine. |
+| `/api/run/start` | POST | Launch a real run (`vps-…` self-hosted runner or `live-…` Coasty) or seed a sim run (`sim-…`); returns `runId` + master prompt. |
+| `/api/run/[id]/status` | GET | Unified poll: sim registry state, or a live proxy of run status + new agent steps + new screenshots (cursor-based). |
+| `/api/run/[id]/approve` | POST | Record human approval; live mode resumes the paused run (`POST /v1/runs/{id}/resume` on Coasty, `POST /runs/{id}/resume` on the self-hosted runner). |
+| `/api/run/cancel` | POST | Cancel an active run (+ tear down its managed machine in live mode). |
 | `/api/run/[id]/audit` | GET | Full audit trail for a run. |
 | `/api/portal/chaos` | POST | Request a specific chaos event. |
 | `/api/settings` | GET / PUT | Chaos config, payers, API status. |

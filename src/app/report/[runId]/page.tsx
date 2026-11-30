@@ -44,6 +44,7 @@ export default function AuditReportPage() {
   const fields = portalFieldsFor(patient);
   const chaosSteps = run.steps.filter((s) => s.actor === "chaos");
   const recoverySteps = run.steps.filter((s) => s.actor === "coasty" && s.phase === "adapting");
+  const providerLabel = run.id.startsWith("vps-") ? "browser-use" : "Coasty";
   const duration = run.startedAt && run.completedAt
     ? Math.round((new Date(run.completedAt).getTime() - new Date(run.startedAt).getTime()) / 1000)
     : null;
@@ -208,7 +209,7 @@ export default function AuditReportPage() {
                       {new Date(s.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
                     </td>
                     <td className="px-3 py-2.5">
-                      <ActorChip actor={s.actor as never} />
+                      <ActorChip actor={s.actor as never} providerLabel={providerLabel} />
                     </td>
                     <td className="px-3 py-2.5 font-medium text-foreground">{s.action}</td>
                     <td className="px-3 py-2.5 text-muted-foreground">{s.result}</td>

@@ -107,7 +107,7 @@ export default function SettingsPage() {
                   className={`flex items-center gap-1.5 text-[12px] font-medium ${
                     coastyModePublic === "live"
                       ? "text-success"
-                      : coastyModePublic === "test"
+                      : coastyModePublic === "test" || coastyModePublic === "vps"
                         ? "text-brand"
                         : "text-warning"
                   }`}
@@ -116,39 +116,64 @@ export default function SettingsPage() {
                     className={`size-1.5 rounded-full ${
                       coastyModePublic === "live"
                         ? "bg-success"
-                        : coastyModePublic === "test"
+                        : coastyModePublic === "test" || coastyModePublic === "vps"
                           ? "bg-brand"
                           : "bg-warning"
                     }`}
                   />
-                  {coastyModePublic === "live"
-                    ? "Live (API key set)"
-                    : coastyModePublic === "test"
-                      ? "Sandbox (test key — $0 billing)"
-                      : "Sim mode (no key)"}
+                  {coastyModePublic === "vps"
+                    ? "VPS runner (self-hosted browser-use — $0 + LLM tokens)"
+                    : coastyModePublic === "live"
+                      ? "Live (API key set)"
+                      : coastyModePublic === "test"
+                        ? "Sandbox (test key — $0 billing)"
+                        : "Sim mode (no key)"}
                 </span>
               </div>
 
               <SettingField
                 label="API key"
                 value={
-                  coastyModePublic === "live"
-                    ? "•••••••••••• (live)"
-                    : coastyModePublic === "test"
-                      ? "•••••••••••• (sandbox)"
-                      : "Not set — using sim mode"
+                  coastyModePublic === "vps"
+                    ? "Not used — runner auth via X-Runner-Key"
+                    : coastyModePublic === "live"
+                      ? "•••••••••••• (live)"
+                      : coastyModePublic === "test"
+                        ? "•••••••••••• (sandbox)"
+                        : "Not set — using sim mode"
                 }
                 mono
               />
-              <SettingField label="Base URL" value="https://coasty.ai" mono />
-              <SettingField label="Credit balance" value="$100.00" mono />
+              <SettingField
+                label="Base URL"
+                value={coastyModePublic === "vps" ? "Self-hosted runner (your VPS)" : "https://coasty.ai"}
+                mono
+              />
+              <SettingField
+                label={coastyModePublic === "vps" ? "Run cost" : "Credit balance"}
+                value={coastyModePublic === "vps" ? "$0.00 per run — LLM tokens only" : "$100.00"}
+                mono
+              />
 
               <div>
                 <div className="mb-1.5 text-[12px] font-medium text-foreground">Master prompt</div>
                 <textarea
                   readOnly
                   className="h-32 w-full resize-none rounded-lg border border-hairline bg-accent/40 p-3 font-mono text-[11px] text-muted-foreground"
-                  value={`You are an automation agent using Coasty. Complete the following prior-authorization workflow:
+                  value={coastyModePublic === "vps" ? `You are PortalSentry's computer-use agent. You operate a real Chromium browser.
+
+MISSION: Complete a prior-authorization workflow — read the patient record
+from the EHR, fill the payer portal's prior-auth form, and submit it AFTER
+a human approves.
+
+STEP 1 — READ THE EHR (/patient/[id])
+STEP 2 — FILL THE PRIOR-AUTH FORM (/portal?patient=[id]) — chaos-resilient:
+  submit may move · labels may change · session-timeout modal · accordions
+  · shuffled dropdowns · validation surprises. Match by meaning, never position.
+STEP 3 — PAUSE PROTOCOL: when only Submit remains, emit "await human approval".
+STEP 4 — AFTER RESUME: click Submit, read the reference (AC-…), end with
+  "Reference number captured: <ref>" (NONE on failure).`
+                    : `You are an automation agent using Coasty. Complete the following prior-authorization workflow:
 
 1. Open the mock EHR at /patient/[id]
 2. Read patient details (name, DOB, member ID, ICD-10, CPT, provider…)

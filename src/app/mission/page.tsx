@@ -195,11 +195,13 @@ export default function MissionControlPage() {
             {/* Mode note */}
             <div className="flex items-start gap-2 rounded-lg border border-hairline bg-accent/40 px-3 py-2 text-[10px] text-muted-foreground">
               <Eye className="mt-0.5 size-3 shrink-0" strokeWidth={1.75} />
-              {coastyModePublic === "live"
-                ? "Live Coasty API — real computer-use run on a cloud desktop."
-                : coastyModePublic === "test"
-                  ? "Coasty sandbox — real run lifecycle, mocked VM, $0 billing."
-                  : "Sim mode — choreographed demo. Set COASTY_API_KEY for live runs."}
+              {coastyModePublic === "vps"
+                ? "VPS mode — self-hosted browser-use agent on your own runner. $0 + LLM tokens."
+                : coastyModePublic === "live"
+                  ? "Live Coasty API — real computer-use run on a cloud desktop."
+                  : coastyModePublic === "test"
+                    ? "Coasty sandbox — real run lifecycle, mocked VM, $0 billing."
+                    : "Sim mode — choreographed demo. Set COASTY_API_KEY for live runs."}
             </div>
           </div>
 
@@ -436,14 +438,20 @@ function LiveBrowserView({
   const isSubmitting = phase === "submitting";
   const isComplete = phase === "complete";
   const isFailed = phase === "failed";
+  const agentName = mode === "vps" ? "The browser-use agent" : "Coasty";
 
   // Phase-specific loading messages
   const loadingMessages: Record<string, { title: string; sub: string }> = {
-    initializing: { title: "Spinning up cloud desktop…", sub: "Coasty is provisioning a browser environment" },
+    initializing: {
+      title: mode === "vps" ? "Connecting to the VPS runner…" : "Spinning up cloud desktop…",
+      sub: mode === "vps"
+        ? "Starting browser-use + Chromium on your self-hosted runner"
+        : "Coasty is provisioning a browser environment",
+    },
     reading_ehr: { title: "Reading patient record…", sub: "Extracting demographics, diagnosis, and order details" },
     opening_portal: { title: "Opening payer portal…", sub: "Navigating to the prior authorization form" },
     filling_form: { title: "Filling form fields…", sub: "Clicking and typing each field from the EHR record" },
-    chaos_hit: { title: "Chaos event detected!", sub: "The portal changed — Coasty is adapting" },
+    chaos_hit: { title: "Chaos event detected!", sub: `The portal changed — ${agentName} is adapting` },
     adapting: { title: "Adapting to change…", sub: "Re-reading the screen to find the new layout" },
     awaiting_approval: { title: "Paused for human review", sub: "All fields filled — waiting for clinical approval" },
     submitting: { title: "Submitting to payer…", sub: "Clicking submit and reading the confirmation page" },
@@ -457,14 +465,21 @@ function LiveBrowserView({
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
           <Monitor className="size-3.5" strokeWidth={1.75} />
-          {mode === "live"
-            ? "Coasty live browser"
-            : mode === "test"
-              ? "Coasty sandbox browser"
-              : "Sim browser preview"}
+          {mode === "vps"
+            ? "browser-use VPS browser"
+            : mode === "live"
+              ? "Coasty live browser"
+              : mode === "test"
+                ? "Coasty sandbox browser"
+                : "Sim browser preview"}
         </span>
         <div className="flex items-center gap-1.5">
-          {mode === "live" ? (
+          {mode === "vps" ? (
+            <span className="flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success">
+              <span className="size-1.5 rounded-full bg-success live-pulse" />
+              VPS
+            </span>
+          ) : mode === "live" ? (
             <span className="flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success">
               <span className="size-1.5 rounded-full bg-success live-pulse" />
               LIVE
@@ -483,7 +498,7 @@ function LiveBrowserView({
           {isLive && !isComplete && !isFailed && mode !== "sim" && (
             <span className="flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium text-brand">
               <span className="size-1.5 rounded-full bg-brand live-pulse" />
-              Coasty is seeing this
+              {mode === "vps" ? "Agent is seeing this" : "Coasty is seeing this"}
             </span>
           )}
           {isComplete && (

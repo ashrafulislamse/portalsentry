@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPatient, portalFieldsFor } from "@/lib/data";
 import { buildMasterPrompt, coastyMode, buildSimPlan } from "@/lib/coasty";
 import { startLiveRun } from "@/lib/live-run";
+import { startVpsRun } from "@/lib/vps-run";
 import { createRun, appendStep, recordChaos } from "@/lib/run-registry";
 
 export const dynamic = "force-dynamic";
@@ -20,10 +21,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Patient not found" }, { status: 404 });
   }
 
-  // "live" (real key) and "test" (sk-coasty-test-* sandbox key) both take the
-  // real-API path — the test key exercises the identical run lifecycle at $0.
+  // "vps" (self-hosted browser-use runner), "live" (real key) and "test"
+  // (sk-coasty-test-* sandbox key) all take the real-API path — a real agent
+  // drives the run; the runner is just OSS on your own hardware.
   if (coastyMode !== "sim") {
     try {
+      if (coastyMode === "vps") {
+        const vps = await startVpsRun(patient);
+        createRun(vps.runId, patientId);
+        appendStep(vps.runId, {
+          actor: "coasty",
+          phase: "initializing",
+          action: "VPS runner engaged — browser-use agent starting",
+          result: `Runner run ${vps.runnerRunId} accepted (mode: priorauth)`,
+          detail: "Self-hosted browser-use + Chromium on the runner; Fireworks LLM.",
+        });
+        return NextResponse.json({
+          runId: vps.runId,
+          mode: coastyMode,
+          coastyRunId: vps.runnerRunId,
+          prompt: buildMasterPrompt(patient),
+          portalUrl: `/portal?patient=${patientId}`,
+          ehrUrl: `/patient/${patientId}`,
+          formFields: portalFieldsFor(patient).map((f) => ({ key: f.key, label: f.label, value: f.value })),
+        });
+      }
       const live = await startLiveRun(patient);
       createRun(live.runId, patientId);
       appendStep(live.runId, {
