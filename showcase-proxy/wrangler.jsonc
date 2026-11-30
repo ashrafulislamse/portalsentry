@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "showcase-proxy",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "portalsentry.ashrafulislam.dev", "custom_domain": true },
+    { "pattern": "runner.ashrafulislam.dev", "custom_domain": true },
+    { "pattern": "hackentry.ashrafulislam.dev", "custom_domain": true }
+  ]
+}
