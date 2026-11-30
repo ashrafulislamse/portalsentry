@@ -2,18 +2,19 @@
 
 ## Symptom
 
-Coasty's browser screenshots show `https://www.vercel.com/login?next=...`
-instead of our `/portal` page.
+Coasty's browser screenshots show `https://vercel.com/login?next=...`
+instead of our `/portal` page — or the sim browser preview shows a 404
+inside the iframe.
 
 ## Diagnosis (after deploy)
 
 1. **Confirm resolved URL.** Hit
-   `https://web-two-rouge-80.vercel.app/api/debug/env`. The response
-   shows `resolved_base_url` plus every env var that contributed to it.
+   `https://<your-host>/api/debug/env`. The response shows
+   `resolved_base_url` plus every env var that contributed to it.
 
 2. **Probe the actual response.** Hit
-   `https://web-two-rouge-80.vercel.app/api/debug/probe-portal`. This
-   does a server-side HTTP GET against the resolved URL and reports:
+   `https://<your-host>/api/debug/probe-portal`. This does a server-side
+   HTTP GET against the resolved URL and reports:
    - `status` — HTTP code
    - `final_url` — final URL after redirects
    - `title` — page title
@@ -21,70 +22,51 @@ instead of our `/portal` page.
    - `looks_like_portal` — whether the page is our portal
    - `head` — first 500 chars of the response
 
-## Most likely cause
+## Known failure modes
+
+### 1. Vercel Authentication wall (redirects to vercel.com/login)
 
 Vercel project-level **Protection** (Authentication) is enabled for the
 production deployment. When on, every request that lacks a valid
-authentication cookie or password gets redirected to
-`https://vercel.com/login`.
+authentication cookie gets redirected to `https://vercel.com/login`.
 
-## Fix
+**Fix:** Vercel dashboard → project **portalsentry** → Settings →
+Protection → disable **Vercel Authentication** for the production
+deployment → redeploy (`npx vercel --prod --yes`).
 
-### Option A — Disable Vercel Authentication (recommended)
+### 2. Scheme-less base URL (404s inside the sim iframe)
 
-1. Open the Vercel dashboard
-2. Project **web** (id `prj_lPJismgf5xTroxpOzeJtKVfqxATU`)
-3. **Settings → Protection**
-4. Disable **Vercel Authentication** for the production deployment
-5. Redeploy (`npx vercel --prod --yes`)
-6. Re-launch a Coasty run — the screenshot should now show the
-   `/portal` page
+If `NEXT_PUBLIC_BASE_URL` is set in the Vercel dashboard **without the
+`https://` prefix** (e.g. `portalsentry.vercel.app`), older versions of
+`publicBaseUrl()` returned it raw. Browsers then resolved the iframe src
+as a *relative path* → `/mission/portalsentry.vercel.app/patient/…` →
+404. The same value leaked into the Coasty master prompt, breaking real
+runs too.
 
-### Option B — Use a tunnel (if you can't disable Protection)
+**Fix (already in code):** every override now passes through
+`withScheme()` in `src/lib/url.ts`, which prepends `https://` when
+missing. Deployed env vars may be scheme-less; the app no longer cares.
+Setting the var with its scheme is still tidier.
 
-Set `NEXT_PUBLIC_BASE_URL` to a non-Vercel URL that proxies back to
-the deployment. The agent will hit the tunnel, which has its own access
-policy. e.g. a Cloudflare Tunnel with auth disabled on the tunnel side.
+## The base-URL fallback chain (`src/lib/url.ts`)
 
-## What changed in the codebase
-
-### `src/lib/url.ts` (new)
-
-Single `publicBaseUrl()` helper with explicit, deterministic priority:
+Single `publicBaseUrl()` helper with explicit, deterministic priority —
+every value is scheme-normalized:
 
 1. `NEXT_PUBLIC_BASE_URL` — explicit override wins.
 2. `NEXT_PUBLIC_PRODUCTION_URL` — pinned prod URL override.
 3. `VERCEL_PROJECT_PRODUCTION_URL` — Vercel's auto-set prod URL.
-4. **Hard-coded `https://web-two-rouge-80.vercel.app`** — final safety
-   net so the agent always has a deterministic URL when running on
-   Vercel. Update this string if the production hostname ever changes.
+4. **Hard-coded `https://portalsentry.vercel.app`** — final safety net
+   so the agent always has a deterministic URL when running on Vercel.
+   Update this string if the production hostname ever changes.
 5. `VERCEL_URL` — preview-deployment fallback.
 6. `http://localhost:3000` — local dev only.
 
-### `src/lib/coasty.ts` and `src/lib/live-run.ts`
+Both `src/lib/coasty.ts` (master prompt) and `src/lib/live-run.ts` (API
+client) import this shared helper, so the sim preview, the prompt and
+the probe can never disagree about the base URL.
 
-Both now import the shared helper. The duplicate `publicBaseUrl()` is
-gone, so the two live paths can never disagree.
-
-### `src/lib/live-run.ts` — task prompt and emits
-
-- The Coasty task prompt now lists the two URLs as a labeled BLOCK at
-  the top:
-  ```
-  EHR (read patient details here): ${base}/patient/${patientId}
-  Payer Portal (fill the form here): ${base}/portal?patient=${patientId}
-  ```
-  This way if the agent ever disambiguates, it knows exactly which
-  URLs to visit.
-
-- The first action-stream emit (`Submitting task to Coasty…`) now
-  includes `Base URL: ${base} · Portal: ${portalUrl}` so the operator
-  can see in mission control which URL is actually being sent.
-
-- The second emit (`Coasty task accepted…`) now includes
-  `Run ID: ..., Will visit: ${portalUrl}`.
-
-### Two new debug endpoints
+## Debug endpoints
 
 - `/api/debug/env` — resolved URL + environmental context.
 - `/api/debug/probe-portal` — in-Vercel HTTP probe that detects the

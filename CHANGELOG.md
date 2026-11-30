@@ -2,18 +2,30 @@
 
 All notable changes to PortalSentry are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.1.0] — 2026-11-30
 
-### Changed
-- Renamed the product from **Coasty Rescue** to **PortalSentry** across README, docs, metadata, assets, and UI.
+The Coasty Rescue → PortalSentry release: real Coasty Runs API integration, three operating modes, and a production deployment that can't fail a demo.
+
+### Added
 - **Live mode rewritten against the real Coasty REST API** (`https://coasty.ai/v1`):
   - Provision a managed Linux desktop (`POST /v1/machines`), then start a durable agent run (`POST /v1/runs`) with `on_awaiting_human: "pause"` — the human-approval gate is now enforced by the API, not the UI.
-  - Human approval resumes the paused run via `POST /v1/runs/{id}/resume`; cancel tears the run and machine down (`DELETE /v1/machines/{id}`), with a 60-minute machine TTL as backstop.
-  - Mission Control polls a stateless `GET /api/run/[id]/status` (run status + new log steps + new screenshot frames via client-side cursors) instead of holding a 5-minute SSE stream open — required for Vercel serverless.
+  - Human approval resumes the paused run via `POST /v1/runs/{id}/resume`; cancel tears the run and machine down (`DELETE /v1/machines/{id}`), with a machine TTL as backstop.
   - The reference number is parsed from the run result `summary` (the trajectory tail) instead of non-existent `result.reference_number` fields — and no longer from the submitted task text, which contains an example ref and could report a wrong number.
   - Fixed the live client base URL (`api.coasty.ai` → `coasty.ai`) and removed the invalid `/v1/tasks` `{prompt, urls}` request shape.
+- **Test (sandbox) mode** — `sk-coasty-test-*` keys run the real API lifecycle (machines, durable runs, resume) against Coasty's sandbox at $0. Mode is a 3-state value (`live` / `test` / `sim`) with an honest per-mode banner everywhere.
+- **Sim fallback safety net** — if a live/test start fails (API outage, network, wallet gate), `/api/run/start` degrades to the choreographed sim, flags `fallback: true`, and records an honest `system` step in the stream. A demo never 502s in front of an audience.
+- `docs/DEMO.md` — rehearsed interview walkthrough: pitch, click-path, engineering story, Q&A, fallbacks.
+
+### Changed
+- Renamed the product from **Coasty Rescue** to **PortalSentry** across README, docs, metadata, assets, and UI; repo renamed to `ashrafulislamse/portalsentry`.
+- Mission Control polls a stateless `GET /api/run/[id]/status` (run status + new log steps + new screenshot frames via client-side cursors) instead of holding a 5-minute SSE stream open — required for Vercel serverless. The SSE route is gone.
+- Production deployment moved to **[portalsentry.vercel.app](https://portalsentry.vercel.app)** (sandbox/test mode, $0).
+- `publicBaseUrl()` now scheme-normalizes every override (`withScheme()`), so a Vercel env var set without `https://` can no longer produce relative-path 404s in the sim preview or break the agent prompt. Hard-coded fallback updated to the current domain.
+- Base-URL resolution and the agent master prompt share one helper (`src/lib/url.ts`), so the sim preview, prompt, and probe can never disagree.
 
 ## [2.0.0] — 2026-08
+
+Public repo release — same product, now with a public face. (Paths below refer to the old `web/` subfolder layout; the repo root became the app root in 2.1.0.)
 
 Public repo release — same product, now with a public face.
 

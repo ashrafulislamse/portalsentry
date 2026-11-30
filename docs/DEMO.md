@@ -1,7 +1,10 @@
 # PortalSentry — Interview Demo Script
 
-> 5-minute walkthrough. Every page verified working. Demo runs in **sim mode**
-> (deterministic, $0, never breaks mid-demo). Talking points included.
+> 5-minute walkthrough. Every page verified working. Locally it runs in **sim mode**
+> (deterministic, $0, never breaks mid-demo); the deployed site at
+> [portalsentry.vercel.app](https://portalsentry.vercel.app) runs **sandbox (test) mode** —
+> the real Coasty run lifecycle at $0 — with automatic sim fallback if the
+> Coasty API is unreachable.
 
 ---
 
@@ -108,15 +111,12 @@ Compare with 38 minutes of staff time.
 **"What happens when it's done?"** — Reference number + full report, and the
 queue status flips to Submitted automatically.
 
-**"Is the demo real?"** — Be direct: "The deployed demo runs the choreographed
-sim so it never breaks in front of you. The live integration against Coasty's
-real API is in `live-run.ts` — same UI, same contract — and I validated the
-run lifecycle against their sandbox."
+**"Is the demo real?"** — Be direct: "The deployed demo at portalsentry.vercel.app runs the real Coasty sandbox lifecycle at $0, and falls back to a choreographed sim when their API is down — it never breaks in front of you. The live integration is in `live-run.ts` — same UI, same contract."
 
 ---
 
 ## Emergency fallbacks
 
-- **Wifi dies:** everything is client-side in sim mode — localhost:3100 works offline.
+- **Wifi dies:** everything is client-side in sim mode — localhost works offline.
 - **Time cut to 2 minutes:** dashboard → mission control launch → approval gate → report. Skip the rest.
-- **They want live proof:** screen recording of a sandbox/live run (record one when the Coasty API recovers — `probe-watch.log` flags recovery).
+- **They want live proof:** the deployed site runs the real sandbox lifecycle — or record a live run once the Coasty API is reachable.

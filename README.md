@@ -6,13 +6,14 @@
 
 **AI agent vs. the adversarial web. A computer-use agent fills prior-authorization forms on a payer portal that deliberately breaks automation — adapting to every chaos event, pausing for human approval before it submits, and leaving a full audit trail.**
 
+[![Live demo](https://img.shields.io/badge/live%20demo-portalsentry.vercel.app-8b5cf6?style=flat-square)](https://portalsentry.vercel.app/mission)
 [![MIT License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![Coasty API](https://img.shields.io/badge/Coasty-v1.0-ff5470?style=flat-square)](https://coasty.ai/docs)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Synthetic data only](https://img.shields.io/badge/data-synthetic-22c55e?style=flat-square)](#data--synthetic-only)
 
-[What it is](#what-it-is) · [The six chaos events](#the-six-chaos-events) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Architecture](./docs/architecture.md) · [Tech stack](#tech-stack) · [Deploy](#deploy) · [Contributing](./CONTRIBUTING.md)
+[Live demo](https://portalsentry.vercel.app/mission) · [What it is](#what-it-is) · [The six chaos events](#the-six-chaos-events) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Architecture](./docs/architecture.md) · [Tech stack](#tech-stack) · [Deploy](#deploy) · [Contributing](./CONTRIBUTING.md)
 
 </div>
 
@@ -28,7 +29,7 @@ The product demo is **Mission Control** (`/mission`): click *Launch PortalSentry
 
 ![Demo flow](./assets/demo-flow.svg)
 
-Run it end-to-end without any API key — a deterministic sim replays the same narrative with the same UI. Add `COASTY_API_KEY` once and the same screen shows real Coasty screenshots streaming in from a real cloud desktop.
+Run it end-to-end without any API key — a deterministic sim replays the same narrative with the same UI. Add `COASTY_API_KEY` once and the same screen shows real Coasty screenshots streaming in from a real cloud desktop. **Try it live: [portalsentry.vercel.app/mission](https://portalsentry.vercel.app/mission)**
 
 ## The pitch
 
@@ -78,11 +79,13 @@ PortalSentry runs in **three modes with one contract** — the UI, the API route
 
 | Mode | Trigger | Behavior | Cost |
 |------|---------|----------|------|
-| **sim** | no key set (default) | Deterministic choreographed run, zero dependencies | $0 |
+| **sim** | no key set — **or** fallback when the API is unreachable | Deterministic choreographed run, zero dependencies | $0 |
 | **test** | `sk-coasty-test-*` key | Real API lifecycle against Coasty's sandbox — mocked VMs, deterministic runs, CI-safe | $0 |
 | **live** | `sk-coasty-live-*` key | Real run on a managed Coasty cloud desktop | ~$0.05/step |
 
-### Sim mode (default)
+**The public deployment at [portalsentry.vercel.app](https://portalsentry.vercel.app) runs in sandbox (test) mode** — the real Coasty run lifecycle at $0 — and automatically degrades to the choreographed sim whenever the Coasty API is unreachable, so the demo always completes.
+
+### Sim mode (no key set)
 
 A deterministic choreographed plan replays the entire narrative on a timeline with no external dependencies. Mission Control streams the same agent-step events a real Coasty run would, including every chaos recovery. The browser view shows a real iframe of our own `/portal` page so the demo is visually honest — not a faked recording.
 
@@ -129,7 +132,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Mission Control's status pill will switch from amber "Coasty sim mode" to green "Coasty connected".
+Mission Control's status pill will switch from amber "Coasty sim mode" to green "Coasty sandbox" (test key) or "Coasty live" (live key).
 
 ## Project layout
 
@@ -145,7 +148,8 @@ portalsentry/                       ← this repo's root
 ├── docs/                             ← public-facing documentation
 │   ├── architecture.md
 │   ├── chaos-events.md
-│   └── DEPLOY_URL_FIX.md             ← troubleshooting Vercel auth wall
+│   ├── DEMO.md                        ← interview/demo walkthrough
+│   └── DEPLOY_URL_FIX.md              ← troubleshooting Vercel auth wall
 ├── public/                           ← static assets served by Next.js
 ├── src/                              ← all Next.js application code
 │   ├── app/                          ← routes (mission, queue, portal, ...)
@@ -162,7 +166,7 @@ portalsentry/                       ← this repo's root
 A mermaid diagram and deeper component description live in [`docs/architecture.md`](./docs/architecture.md). The short version:
 
 - **Next.js 16** (App Router, Turbopack) + React 19 + Tailwind v4 + framer-motion 12 + Zustand 5.
-- **Mission Control**: client-side Zustand store fed by stateless polling of `/api/run/[id]/status` (sim registry for `sim-…` runs, live Coasty proxy for `live-…` runs) — no long-lived SSE, so it survives serverless invocation boundaries on Vercel.
+- **Mission Control**: client-side Zustand store fed by stateless polling of `/api/run/[id]/status` (sim registry for `sim-…` runs, Coasty proxy for `live-…`/`test-…` runs) — no long-lived SSE, so it survives serverless invocation boundaries on Vercel.
 - **Portal**: a `"use client"` page with deliberate chaos triggers exposed both as URL params and a manual panel.
 - **Confirmation page** (`/portal/confirmation`): a real page (not a JS alert) where the agent reads back the captured reference number.
 - **Audit**: full timestamped trail of every agent step, every chaos event, and every recovery — rendered at `/report/latest`.
@@ -179,7 +183,7 @@ A mermaid diagram and deeper component description live in [`docs/architecture.m
 | `VERCEL_PROJECT_PRODUCTION_URL` | auto on Vercel | — | Vercel sets this automatically for production deployments. |
 | `VERCEL_URL` | auto on Vercel | — | Set per deploy, may differ from production (preview deploys). |
 
-The fallback chain in `src/lib/url.ts` ends with a hard-coded `https://web-two-rouge-80.vercel.app`. The agent always resolves to a real, live URL on the deployed branch.
+The fallback chain in `src/lib/url.ts` ends with a hard-coded `https://portalsentry.vercel.app`. Every override is scheme-normalized (a Vercel env var set without `https://` can't break it), and the agent always resolves to a real, live URL on the deployed branch.
 
 See [`docs/DEPLOY_URL_FIX.md`](./docs/DEPLOY_URL_FIX.md) for diagnosing "agent hit a Vercel login wall" scenarios.
 
@@ -202,8 +206,10 @@ See [`docs/DEPLOY_URL_FIX.md`](./docs/DEPLOY_URL_FIX.md) for diagnosing "agent h
 
 Two things matter most for production:
 
-1. **Vercel Authentication must be OFF** for the production deployment. Project → Settings → Protection → Authentication → off.
+1. **Vercel Authentication must be OFF** for the production deployment. Project → Settings → Protection → Authentication → off — otherwise the Coasty agent hits a login wall instead of your portal.
 2. All sim-mode behavior works without any secret — the choreographed run completes end-to-end on a brand-new deploy.
+
+The production deployment lives at **[portalsentry.vercel.app](https://portalsentry.vercel.app)**.
 
 ```sh
 npx vercel --prod --yes
