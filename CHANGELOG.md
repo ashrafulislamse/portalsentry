@@ -2,6 +2,21 @@
 
 All notable changes to PortalSentry are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.2.0] — 2026-11-30
+
+The self-hosted brain release: PortalSentry can now drive its own browser-use runner on a VPS — same app, same UI, same audit contract, $0 per run.
+
+### Added
+- **VPS runner mode (`vps`)** — when `VPS_RUNNER_URL` + `VPS_RUNNER_KEY` are set, the app drives a self-hosted browser-use runner (headful Chromium under Xvfb in Docker) instead of the Coasty cloud. `src/lib/vps-run.ts` starts the run (`POST /runs` with `mode: "priorauth"`), supervises it (runner timeline → log steps, screenshot frames as data URLs), resumes on approval, cancels on demand, and parses the reference from `Reference number captured: …` (a literal `NONE` is rejected).
+- Mode detection order: runner env first, then the `COASTY_API_KEY` prefix, then sim; `NEXT_PUBLIC_COASTY_MODE` pins it. Documented in `.env.example`.
+- Provider-aware UI: VPS badge and "browser-use VPS browser" caption in Mission Control, "Runner self-hosted" TopBar pill, provider-labelled actor chips in audit reports, and mode-aware Settings copy (run cost "$0.00 per run — LLM tokens only").
+- `GET /api/debug/env` reports the `vps_runner` wiring (enabled / url_set / key_set / app_url_override).
+- Runner-side fixes for reasoning LLMs: default `max_tokens` raised 4096 → 8192 (structured output was truncating into output-format retry loops) and `llm_timeout` raised 75s → 180s (GLM reasoning routinely exceeds the old default).
+- End-to-end validated against the deployed runner: EHR read → all 10 fields filled → chaos survived → human pause honored → approved → submitted → `Reference number captured: AC-0842-1237`.
+
+### Changed
+- README mode table, architecture diagram, and demo script cover all four modes; deployment notes for the runner (Docker flags, allowlist, `X-Runner-Key` auth).
+
 ## [2.1.0] — 2026-11-30
 
 The Coasty Rescue → PortalSentry release: real Coasty Runs API integration, three operating modes, and a production deployment that can't fail a demo.

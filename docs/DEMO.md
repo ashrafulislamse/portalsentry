@@ -4,9 +4,11 @@
 > (deterministic, $0, never breaks mid-demo); the deployed site at
 > [portalsentry.vercel.app](https://portalsentry.vercel.app) runs **sandbox (test) mode** —
 > the real Coasty run lifecycle at $0 — with automatic sim fallback if the
-> Coasty API is unreachable.
-
----
+> Coasty API is unreachable. A second deployment on the project VPS runs
+> **vps mode**: the app drives a self-hosted browser-use runner (headful
+> Chromium, GLM brain via Fireworks) — same UI, same audit trail, $0 per run.
+> 
+> ---
 
 ## The 30-second pitch (memorize)
 
@@ -71,18 +73,21 @@ agent with it."
 
 ## The engineering story (when they ask "how?")
 
-**Three modes, one contract** (`src/lib/coasty.ts`, `src/lib/live-run.ts`):
+**Four modes, one contract** (`src/lib/coasty.ts`, `src/lib/live-run.ts`, `src/lib/vps-run.ts`):
 | Mode | When | Cost |
 |---|---|---|
 | `sim` | Deterministic demo — no key needed | $0 |
 | `test` | Coasty sandbox keys — real API lifecycle, mocked VMs, CI-safe | $0 |
 | `live` | Real Coasty run on a managed cloud desktop | ~$0.05/step |
+| `vps` | `VPS_RUNNER_URL` + `VPS_RUNNER_KEY` set — self-hosted browser-use runner | $0/run, LLM tokens only |
 
 **Live flow:** `POST /v1/machines` (provision, TTL as billing safety net) →
 poll to `running` → `POST /v1/runs` with `on_awaiting_human: "pause"` →
 poll `/log` + `/screenshots` with client-side cursors → human approves →
 `POST /runs/{id}/resume` → reference parsed from `result.summary` →
 `POST /cancel` + `DELETE /machine` teardown.
+
+**VPS mode (self-hosted brain):** when the app is deployed with `VPS_RUNNER_URL` + `VPS_RUNNER_KEY` (the VPS deployment), Launch drives a browser-use agent running in Docker on the VPS — headful Chromium under Xvfb, GLM (Fireworks) as the brain. The banner shows **VPS**, the TopBar pill reads **Runner self-hosted**, and the browser pane is captioned **browser-use VPS browser**. Same three beats: EHR read → fill + chaos → pause at "await human approval" → Approve & Submit → `Reference number captured: …`. If the runner is busy (single slot), the UI says so instead of failing silently.
 
 **Details worth naming if pushed:**
 - Runs are polled, not streamed — serverless functions have hard time caps;
@@ -111,12 +116,13 @@ Compare with 38 minutes of staff time.
 **"What happens when it's done?"** — Reference number + full report, and the
 queue status flips to Submitted automatically.
 
-**"Is the demo real?"** — Be direct: "The deployed demo at portalsentry.vercel.app runs the real Coasty sandbox lifecycle at $0, and falls back to a choreographed sim when their API is down — it never breaks in front of you. The live integration is in `live-run.ts` — same UI, same contract."
+**"Is the demo real?"** — Be direct: "The deployed demo at portalsentry.vercel.app runs the real Coasty sandbox lifecycle at $0, and falls back to a choreographed sim when their API is down — it never breaks in front of you. The live integration is in `live-run.ts` — same UI, same contract. And there's a second deployment on my own VPS driving a self-hosted browser-use runner with a GLM brain — same UI, same audit trail, $0 per run." Also worth naming: the runner-side fixes that make reasoning LLMs work (`max_tokens` 8192 so structured output never truncates; `llm_timeout` 180s so GLM thinking doesn't time out).
 
 ---
 
 ## Emergency fallbacks
 
 - **Wifi dies:** everything is client-side in sim mode — localhost works offline.
+- **Coasty API down mid-demo:** the VPS deployment runs browser-use with a GLM brain at $0 — switch screens, launch there. Local sim also still works offline.
 - **Time cut to 2 minutes:** dashboard → mission control launch → approval gate → report. Skip the rest.
 - **They want live proof:** the deployed site runs the real sandbox lifecycle — or record a live run once the Coasty API is reachable.
