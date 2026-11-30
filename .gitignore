@@ -76,3 +76,4 @@ probe-smoke-state.json
 
 # --- Unrelated local project (must never be committed) -------------------------
 /invoice-agent-api/
+.probe-chunks/
