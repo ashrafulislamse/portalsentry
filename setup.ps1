@@ -1,5 +1,5 @@
 # ==============================================================================
-# Coasty Rescue — first-time GitHub publish script (PowerShell)
+# PortalSentry — first-time GitHub publish script (PowerShell)
 # ==============================================================================
 # One-shot publish, equivalent to setup.sh:
 #   1. Drops the leftover web/ subdirectory (and its node_modules).
@@ -17,8 +17,8 @@ $ErrorActionPreference = "Stop"
 $PROJECT_ROOT = $PSScriptRoot
 Set-Location $PROJECT_ROOT
 
-$REPO_NAME       = "coasty-rescue"
-$DESCRIPTION    = "A healthcare payer portal that fights your automation tools. A computer-use agent that fights back. Coasty Rescue submits prior-auth claims against a deliberately adversarial payer portal — six staged UI mutations mid-task, human-approval gate before submit, full audit trail on the report. Synthetic data only."
+$REPO_NAME       = "portalsentry"
+$DESCRIPTION    = "A healthcare payer portal that fights your automation tools. A computer-use agent that fights back. PortalSentry submits prior-auth claims against a deliberately adversarial payer portal — six staged UI mutations mid-task, human-approval gate before submit, full audit trail on the report. Synthetic data only."
 $HOMEPAGE       = "https://web-two-rouge-80.vercel.app"
 
 function Step($n, $msg) {

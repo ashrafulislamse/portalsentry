@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in Coasty Rescue! This is a personal hackathon project but the shape is friendly to anyone who wants to fork, remix, or push improvements upstream.
+Thanks for your interest in PortalSentry! This is a personal hackathon project but the shape is friendly to anyone who wants to fork, remix, or push improvements upstream.
 
 ## Ground rules
 
@@ -17,13 +17,13 @@ Thanks for your interest in Coasty Rescue! This is a personal hackathon project 
    ```sh
    cd web && npm install && npm run dev
    ```
-4. **Test the workflow.** Open `http://localhost:3000/mission`, click Launch Coasty Rescue, verify the sim completes end-to-end without errors.
+4. **Test the workflow.** Open `http://localhost:3000/mission`, click Launch PortalSentry, verify the sim completes end-to-end without errors.
 5. **Open a PR.** Describe the problem, the fix, and include screenshots / a short repro for any UI changes.
 
 ## Project layout
 
 ```
-coasty-rescue/
+portalsentry/
 ├── README.md              ← top-level overview
 ├── LICENSE
 ├── CONTRIBUTING.md        ← this file
@@ -55,7 +55,7 @@ We don't have a unit test suite (this is a 2-day sprint), but the workflow is ma
 
 ```sh
 cd web && npm run dev
-# Visit /mission, click Launch Coasty Rescue
+# Visit /mission, click Launch PortalSentry
 # Verify: status pill changes to LIVE, action stream shows ~30 steps,
 # confirmation modal appears with reference number AC-…
 ```

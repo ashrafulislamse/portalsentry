@@ -1,5 +1,5 @@
 # ==============================================================================
-# Coasty Rescue — .gitignore
+# PortalSentry — .gitignore
 # Top-level Node / Next.js ignores. The root of this repo IS the project root
 # — no more nested `web/` subdirectory.
 # ==============================================================================
@@ -47,7 +47,7 @@ _old-web-subfolder-to-delete/
 *~
 *.bak
 *.orig
-.coasty-rescue-private/
+.portalsentry-private/
 
 # --- OS noise ----------------------------------------------------------------
 Thumbs.db
@@ -67,3 +67,12 @@ project-plan.md
 ideas.md
 light-theme-research.md
 design.md
+
+# --- Local diagnostics / probes (session tooling, not product code) -----------
+probe-*.mjs
+probe-watch.log
+probe-recovered.flag
+probe-smoke-state.json
+
+# --- Unrelated local project (must never be committed) -------------------------
+/invoice-agent-api/

@@ -128,7 +128,7 @@ export default function DashboardPage() {
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-4 text-[13px] font-medium text-white transition-all hover:opacity-90 active:translate-y-px"
             >
               <Zap className="size-4" strokeWidth={2} />
-              Launch Coasty Rescue
+              Launch PortalSentry
             </Link>
           </div>
         </div>
@@ -349,7 +349,7 @@ export default function DashboardPage() {
         {/* Footer note */}
         <div className="mt-6 flex items-center gap-2 text-[11px] text-muted-foreground">
           <ShieldCheck className="size-3.5 text-success" strokeWidth={1.75} />
-          Synthetic patient data — no real PHI. Coasty Rescue demo · Coasty Workflow Challenge.
+          Synthetic patient data — no real PHI. PortalSentry demo · Coasty Workflow Challenge.
         </div>
       </div>
     </Shell>

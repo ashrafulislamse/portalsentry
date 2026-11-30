@@ -1,41 +1,57 @@
 # Architecture
 
-A high-level tour of how Coasty Rescue works, from the URL the user clicks to the moment Coasty reads a confirmation reference number off screen.
+A high-level tour of how PortalSentry works, from the click on **Launch** to a human approval and a confirmation reference number read off the payer's confirmation page.
 
 ```mermaid
 graph TD
-    A[User clicks\nLaunch Coasty Rescue] --> B[/mission page\nuseLiveStream]
-    B --> C{LIVE\nor SIM?}
-    C -->|live| D[/api/run/live-stream SSE/]
+    A[User clicks\nLaunch PortalSentry] --> B[/mission page\nuseLiveStream]
+    B --> C{coastyMode\nlive / test / sim}
     C -->|sim| E[useSimRunner\nchoreographed plan]
-    D --> F[startLiveRun\nlive-run.ts]
-    F --> G[POST /v1/tasks\nCoasty Task API]
-    G --> H[Coasty provisionsephemeral desktop\n+ shared OS browser]
-    H --> I[GET /v1/runs/id\npoll status]
-    H --> J[GET /v1/runs/id/screenshots\npoll base64 PNGs]
-    I --> K[SSE eventstype=phase / step /\nscreenshot / coasty /\nchaos / error]
-    J --> K
-    K --> L[Zustand run store]
+    C -->|live or test| F[POST /api/run/start\nstartLiveRun in live-run.ts]
+    F --> G[POST /v1/machines\nprovision managed desktop]
+    G --> H[GET /v1/machines/id\npoll until running]
+    H --> I[POST /v1/runs\non_awaiting_human=pause]
+    I --> K[POST /api/run/id/status\npoll every 3s with cursors]
+    K --> J1[GET /v1/runs/id\nrun status + result]
+    K --> J2[GET /v1/runs/id/log\nafter_step cursor]
+    K --> J3[GET /v1/runs/id/screenshots\nafter_index cursor]
+    J1 --> L[Zustand run store\nsteps + phases + screenshots]
+    J2 --> L
+    J3 --> L
     L --> M[Mission Control UI\nleft / center / right panes]
-    H --> N[/portal?chaos=auto&live=1\nAcme Insurance 2010-vibe]
-    H --> O[/patient/john-doe\nSynthetic EHR]
-    N --> P[/portal/confirmation?ref=AC-…\nCapture reference number]
-    P --> Q[Report: mission.complete\nReference: AC-0842-4523]
+    I --> N[/portal?chaos=auto&live=1\nAdversarial payer portal]
+    I --> O[/patient/john-doe\nSynthetic EHR]
+    N --> P{Run paused\nawaiting_human}
+    P -->|human approves| Q[POST /v1/runs/id/resume\nagent submits]
+    Q --> R[Confirmation ref AC-…\nparsed from result.summary]
+    R --> S[Audit report\nsteps + chaos + approval]
 ```
 
-## Two run paths
+## Three modes, one contract
 
-### Live
+| Mode | Trigger | Behavior | Cost |
+| --- | --- | --- | --- |
+| **live** | `COASTY_API_KEY` = `sk-coasty-live-*` | Real run on a managed Coasty cloud desktop | ~$0.05/step |
+| **test** | `COASTY_API_KEY` = `sk-coasty-test-*` | Identical lifecycle against Coasty's sandbox (mocked VMs, deterministic runs) | $0 |
+| **sim** | No key — **or** fallback when the API is unreachable | Choreographed narrative replays server-side into the same registry the UI polls | $0 |
 
-The agent runs on a Coasty-provisioned cloud desktop. The browser opens our `/portal` URL, fills the form, navigates through the chaos events, submits, and reads the reference number off `/portal/confirmation`. We poll `GET /v1/runs/{id}` for status and `GET /v1/runs/{id}/screenshots` for the animated browser view in Mission Control.
+The mode banner is honest by construction: the server resolves `coastyMode` from the key prefix, and the client renders the matching badge (LIVE / TEST / sim).
 
-Cost: ~$0.05/step × ~30 steps ≈ $1.50 per run. Test keys (`sk-coasty-test-*`) never bill.
+## Live run path
 
-### Sim
+1. **Provision** — `POST /v1/machines` with `os_type: linux`, `desktop_enabled: true`, and a TTL (a safety net so an abandoned machine can never bill indefinitely).
+2. **Wait for ready** — poll `GET /v1/machines/{id}` until `running` (async, ~30–90s).
+3. **Start the durable run** — `POST /v1/runs` with `cua_version: v5`, `on_awaiting_human: "pause"`, and explicit `awaiting_human_timeout_seconds`. The task tells the agent to read the EHR, fill every portal field, then **stop and request human handoff before submitting**.
+4. **Supervise** — Mission Control polls `/api/run/{id}/status` every 3s with `after_step` / `after_index` cursors. The handler is stateless (required on serverless) and mirrors progress into the run registry for the audit endpoints.
+5. **Human gate** — the run enters `awaiting_human`; the approval gate unlocks. Approving calls `POST /v1/runs/{id}/resume`, which releases the agent to click Submit.
+6. **Capture** — the confirmation reference (`AC-…`) is parsed from `result.summary` — deliberately *only* the result, never the task text (which contains an example reference).
+7. **Teardown** — `POST /v1/runs/{id}/cancel` + `DELETE /v1/machines/{id}`; the TTL backstops this if the process dies.
 
-A deterministic choreographed plan replays the same narrative at zero cost. This is the default when `COASTY_API_KEY` is missing or when the live API is unreachable.
+Cost: ~30–60 steps ≈ $1.50–3.00 per live run. Test keys never bill.
 
-The sim path also writes its steps to the in-memory run registry, so all of the audit / status endpoints see a real run even if the demo viewer never opens Mission Control. Useful for tests / screenshots / the demonstration reel.
+## Sim run path
+
+A deterministic choreographed plan replays the same narrative — including every chaos event — into the same in-memory run registry, so the audit/status endpoints see a real run. It is also the **fallback**: if the live start fails (API outage, network, wallet gate), `/api/run/start` degrades to sim and flags `fallback: true` so the UI can say so honestly. A demo never 502s in front of an audience.
 
 ## Three design postures
 
@@ -47,10 +63,8 @@ The app uses three deliberately different visual languages per context:
 
 ## Why two-tier env
 
-`COASTY_API_KEY` is server-only — never ships to the browser bundle. The client only sees `NEXT_PUBLIC_COASTY_MODE` (`"live" | "sim"`), which the server resolves at request time. Mission Control's "Coasty connected" pill reflects this safely.
+`COASTY_API_KEY` is server-only — never ships to the browser bundle. The client sees only the resolved public mode (auto-detected from the key prefix, optionally pinned with `NEXT_PUBLIC_COASTY_MODE`), so the "Coasty connected" pill never leaks the key and never lies about the mode.
 
-## Why hard-coded base URL
+## Why the base-URL fallback chain
 
-Coasty's browser needs an absolute URL to visit. We don't want `VERCEL_URL` (which varies per preview deployment) or a missing env var to send the agent to a different / unintended URL. The fallback chain in `lib/url.ts` ends in a hard-coded production URL: `https://web-two-rouge-80.vercel.app`. Set `NEXT_PUBLIC_PRODUCTION_URL` (or `NEXT_PUBLIC_BASE_URL`) to override.
-
-See `DEPLOY_URL_FIX.md` (inside `web/`) for the full troubleshooting flow.
+Coasty's agent needs an absolute URL to visit. We don't want `VERCEL_URL` (which varies per preview deployment) or a missing env var to send the agent somewhere unintended. The fallback chain in `lib/url.ts` is: `NEXT_PUBLIC_BASE_URL` → `NEXT_PUBLIC_PRODUCTION_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → hard-coded production URL → localhost. `/api/debug/env` prints the resolved value and everything that contributed to it.

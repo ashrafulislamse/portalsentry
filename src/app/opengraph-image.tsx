@@ -5,7 +5,7 @@ import { ImageResponse } from "next/og";
 //
 // Image size follows the social-graph recommendation (1200 × 630).
 
-export const alt = "Coasty Rescue — Prior Auth That Survives the Chaos";
+export const alt = "PortalSentry — Prior Auth That Survives the Chaos";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -71,7 +71,7 @@ export default async function OpengraphImage() {
                 lineHeight: 1.05,
               }}
             >
-              Coasty Rescue
+              PortalSentry
             </div>
             <div
               style={{

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Tell us about something wrong in Coasty Rescue
+about: Tell us about something wrong in PortalSentry
 title: "[bug] "
 labels: bug
 assignees: ''

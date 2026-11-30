@@ -1,10 +1,10 @@
 <div align="center">
 
-![Coasty Rescue — Prior Auth That Survives the Chaos](./assets/wordmark.svg)
+![PortalSentry — Prior Auth That Survives the Chaos](./assets/wordmark.svg)
 
-# Coasty Rescue
+# PortalSentry
 
-**A healthcare payer portal that fights your automation tools. A computer-use agent that fights back.**
+**AI agent vs. the adversarial web. A computer-use agent fills prior-authorization forms on a payer portal that deliberately breaks automation — adapting to every chaos event, pausing for human approval before it submits, and leaving a full audit trail.**
 
 [![MIT License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js)](https://nextjs.org/)
@@ -18,13 +18,13 @@
 
 ## What it is
 
-Coasty Rescue demonstrates **computer-use agents that survive a deliberately adversarial UI**. It pairs:
+PortalSentry demonstrates **computer-use agents that survive a deliberately adversarial UI**. It pairs:
 
 - A **synthetic EHR** (`/patient/[id]`) — patient records with demographics, diagnoses, orders, notes, and a fully assembled prior-auth packet.
 - An **adversarial payer portal** (`/portal`) — a deliberately ugly 2010-era UI straight out of 2014, wired to stage six UI mutations mid-task.
 - A **live Coasty agent** — running on a Coasty-provisioned cloud desktop, reading the screen, navigating chaos, and clicking Submit only after a human signs off.
 
-The product demo is **Mission Control** (`/mission`): click *Launch Coasty Rescue* and watch the agent work, recover, pause for approval, file the prior auth, and capture an `AC-…` reference number from the confirmation page.
+The product demo is **Mission Control** (`/mission`): click *Launch PortalSentry* and watch the agent work, recover, pause for approval, file the prior auth, and capture an `AC-…` reference number from the confirmation page.
 
 ![Demo flow](./assets/demo-flow.svg)
 
@@ -32,9 +32,9 @@ Run it end-to-end without any API key — a deterministic sim replays the same n
 
 ## The pitch
 
-> **RPA breaks the moment the portal moves a button. Coasty Rescue doesn't.**
+> **RPA breaks the moment the portal moves a button. PortalSentry doesn't.**
 
-There is no demo for "Coasty works on a smooth happy path" — that's not where Coasty's value lives. Coasty's pitch is **resilience under chaos**, and Coasty Rescue is built around that exact promise.
+There is no demo for "Coasty works on a smooth happy path" — that's not where Coasty's value lives. Coasty's pitch is **resilience under chaos**, and PortalSentry is built around that exact promise.
 
 | What RPA dies on | What Coasty does instead |
 |------------------|--------------------------|
@@ -46,7 +46,7 @@ There is no demo for "Coasty works on a smooth happy path" — that's not where 
 
 The dashboard also enumerates, on the **Audit Report**, every chaos recovery step. **Zero selectors rebuilt. Zero scripts broken. Full timestamped audit trail.**
 
-Open **Mission Control**, click **Launch Coasty Rescue**, and watch Coasty:
+Open **Mission Control**, click **Launch PortalSentry**, and watch Coasty:
 
 1. Open a synthetic EHR patient record and read every demographic, insurance, diagnosis, and order detail.
 2. Open the **Acme Insurance** payer portal — a deliberately ugly 2010-era UI straight out of 2014.
@@ -74,28 +74,38 @@ The portal has an **automatic** mode (`?chaos=auto` fires the full sequence) and
 
 ## How it works
 
-Coasty Rescue runs in **two modes**:
+PortalSentry runs in **three modes with one contract** — the UI, the API routes, and the audit trail are identical in all three:
+
+| Mode | Trigger | Behavior | Cost |
+|------|---------|----------|------|
+| **sim** | no key set (default) | Deterministic choreographed run, zero dependencies | $0 |
+| **test** | `sk-coasty-test-*` key | Real API lifecycle against Coasty's sandbox — mocked VMs, deterministic runs, CI-safe | $0 |
+| **live** | `sk-coasty-live-*` key | Real run on a managed Coasty cloud desktop | ~$0.05/step |
 
 ### Sim mode (default)
 
 A deterministic choreographed plan replays the entire narrative on a timeline with no external dependencies. Mission Control streams the same agent-step events a real Coasty run would, including every chaos recovery. The browser view shows a real iframe of our own `/portal` page so the demo is visually honest — not a faked recording.
 
-Useful for: demo recordings, screenshot reels, presentations, unit testing the audit trail.
+It is also the **safety net**: if a live/test start fails (API outage, network, wallet gate), `/api/run/start` falls back to sim and flags it honestly in the action stream — the demo never 502s in front of an audience.
 
-### Live mode
+### Test + Live mode
 
-The real Coasty Task API receives a natural-language prompt listing the EHR + portal URLs. Coasty provisions an ephemeral cloud desktop, opens the URLs in a shared browser, fills the form, navigates chaos events, submits, and reports the captured reference number.
+Mission Control talks to the **real Coasty REST API** (`https://coasty.ai/v1`, spec at `coasty.ai/.well-known/openapi.json`):
 
-Mission Control polls `GET /v1/runs/{id}` and `GET /v1/runs/{id}/screenshots` so the operator sees the same live browser the agent does, in real time — base64 PNG frames flow through Server-Sent Events into the Zustand store.
+1. `POST /v1/machines` — provisions a managed Linux cloud desktop (TTL as a billing safety net).
+2. `POST /v1/runs` — starts a durable agent run on it, with `on_awaiting_human: "pause"` so the human-approval gate is real. The run's task names the EHR + portal URLs and the full chaos-resilience protocol.
+3. Mission Control polls `GET /api/run/[id]/status`, which proxies `GET /v1/runs/{id}`, `GET /v1/runs/{id}/log` (per-step reasoning + actions) and `GET /v1/runs/{id}/screenshots` (model-input frames) into the Zustand store — so you watch the same live browser the agent sees.
+4. When the run enters `awaiting_human`, the approval gate unlocks. **Approve & Submit** calls `POST /v1/runs/{id}/resume`, the agent clicks Submit, reads the `AC-…` reference off the confirmation page, and the run completes.
+5. Cancel/finish tears the machine down (`DELETE /v1/machines/{id}`); the TTL is the backstop.
 
-Cost: ~$0.05/step × ~30 steps ≈ **$1.50 per run**. Enable live mode by setting `COASTY_API_KEY` (sign up at [coasty.ai/developers](https://coasty.ai/developers) for $100 in free credits).
+Live cost: **$0.05/step** on the v5 engine (~30–50 steps ≈ **$1.50–2.50 per run**) plus pennies of machine runtime. Test keys never bill. Sign up at [coasty.ai/developers](https://coasty.ai/developers).
 
 ## Quick start
 
 ```bash
 # Clone
-git clone https://github.com/<your-org>/coasty-rescue.git
-cd coasty-rescue
+git clone https://github.com/ashrafulislamse/portalsentry.git
+cd portalsentry
 
 # Install
 npm install
@@ -105,7 +115,7 @@ npm run dev
 # → http://localhost:3000
 ```
 
-Open **Mission Control** at `http://localhost:3000/mission`, pick **John Doe**, click **Launch Coasty Rescue**, and watch the sim run. When the agent pauses for human approval, click **Approve & Submit**.
+Open **Mission Control** at `http://localhost:3000/mission`, pick **John Doe**, click **Launch PortalSentry**, and watch the sim run. When the agent pauses for human approval, click **Approve & Submit**.
 
 ### Optional — live Coasty mode
 
@@ -113,8 +123,8 @@ Open **Mission Control** at `http://localhost:3000/mission`, pick **John Doe**, 
 # Copy and edit the env file
 cp .env.example .env.local
 
-# Add your Coasty API key (sign up at https://coasty.ai/developers)
-# COASTY_API_KEY=sk-coasty-live-…
+# Add your Coasty API key (sign up at coasty.ai/developers)
+# COASTY_API_KEY=sk-coasty-live-…   (or sk-coasty-test-… for the free sandbox)
 
 npm run dev
 ```
@@ -124,7 +134,7 @@ Mission Control's status pill will switch from amber "Coasty sim mode" to green 
 ## Project layout
 
 ```
-coasty-rescue/                       ← this repo's root
+portalsentry/                       ← this repo's root
 ├── README.md                        ← you are here
 ├── LICENSE
 ├── CONTRIBUTING.md
@@ -152,7 +162,7 @@ coasty-rescue/                       ← this repo's root
 A mermaid diagram and deeper component description live in [`docs/architecture.md`](./docs/architecture.md). The short version:
 
 - **Next.js 16** (App Router, Turbopack) + React 19 + Tailwind v4 + framer-motion 12 + Zustand 5.
-- **Mission Control**: client-side Zustand store backed by a server-side polling loop on `/api/run/live-stream` (Server-Sent Events).
+- **Mission Control**: client-side Zustand store fed by stateless polling of `/api/run/[id]/status` (sim registry for `sim-…` runs, live Coasty proxy for `live-…` runs) — no long-lived SSE, so it survives serverless invocation boundaries on Vercel.
 - **Portal**: a `"use client"` page with deliberate chaos triggers exposed both as URL params and a manual panel.
 - **Confirmation page** (`/portal/confirmation`): a real page (not a JS alert) where the agent reads back the captured reference number.
 - **Audit**: full timestamped trail of every agent step, every chaos event, and every recovery — rendered at `/report/latest`.
@@ -161,9 +171,9 @@ A mermaid diagram and deeper component description live in [`docs/architecture.m
 
 | Variable | Required | Default | Effect |
 |----------|----------|---------|--------|
-| `COASTY_API_KEY` | only for live | — | Server-side. Enables real Coasty Task API runs. Sign up at <https://coasty.ai/developers>. |
-| `COASTY_API_BASE_URL` | only for live | `https://api.coasty.ai` | Override only if you proxy Coasty through your own gateway. |
-| `NEXT_PUBLIC_COASTY_MODE` | no | derived from `COASTY_API_KEY` | Client-visible mirror of mode (`"live"` or `"sim"`). Set in Vercel project env so the build bakes it in. |
+| `COASTY_API_KEY` | only for live/test | — | Server-side. Enables real Coasty Runs API (machines + durable runs). `sk-coasty-test-*` = sandbox ($0), `sk-coasty-live-*` = production. Sign up at <https://coasty.ai/developers>. |
+| `COASTY_API_BASE_URL` | only for live/test |  `https://coasty.ai` | Override only if you proxy Coasty through your own gateway. |
+| `NEXT_PUBLIC_COASTY_MODE` | no | derived from key prefix | Client-visible mode badge (`live` / `test` / `sim`). Auto-detected; set only to pin a banner for deploy previews. |
 | `NEXT_PUBLIC_BASE_URL` | sometimes | — | Hard override for the base URL the Coasty agent visits. Highest priority in `publicBaseUrl()`. |
 | `NEXT_PUBLIC_PRODUCTION_URL` | sometimes | — | Pinned production URL override. |
 | `VERCEL_PROJECT_PRODUCTION_URL` | auto on Vercel | — | Vercel sets this automatically for production deployments. |
@@ -178,11 +188,10 @@ See [`docs/DEPLOY_URL_FIX.md`](./docs/DEPLOY_URL_FIX.md) for diagnosing "agent h
 | Route | Method | Purpose |
 |-------|--------|---------|
 | `/api/patient/[id]` | GET | Synthetic patient JSON. |
-| `/api/run/start` | POST | Launch a Coasty Task; returns `runId` + master prompt. |
-| `/api/run/live-stream` | GET (SSE) | Submit + poll the real Coasty Task API and stream events. |
-| `/api/run/live-approve` | POST | Record human approval (live mode). |
-| `/api/run/cancel` | POST | Cancel an active live run. |
-| `/api/run/[id]/status` | GET | Run phase + step count. |
+| `/api/run/start` | POST | Launch a real Coasty run (`live-…`) or seed a sim run (`sim-…`); returns `runId` + master prompt. |
+| `/api/run/[id]/status` | GET | Unified poll: sim registry state, or a live proxy of run status + new log steps + new screenshots (cursor-based). |
+| `/api/run/[id]/approve` | POST | Record human approval; live mode resumes the paused Coasty run (`POST /v1/runs/{id}/resume`). |
+| `/api/run/cancel` | POST | Cancel an active run + tear down its managed machine. |
 | `/api/run/[id]/audit` | GET | Full audit trail for a run. |
 | `/api/portal/chaos` | POST | Request a specific chaos event. |
 | `/api/settings` | GET / PUT | Chaos config, payers, API status. |
@@ -234,12 +243,14 @@ If you fork this:
 
 - **DO** swap the URL list in `src/lib/coasty.ts` and `src/lib/live-run.ts` to point at your own app.
 - **DO** dress up the chaos portal with your own adversarial mutations. Add as many as you want — the recovery logic in Coasty doesn't care.
-- **DO NOT** point this at a real payer portal. Coasty Rescue is meant to be the demo's own portal, never an external system.
+- **DO NOT** point this at a real payer portal. PortalSentry is meant to be the demo's own portal, never an external system.
 - **DO NOT** ingest real patient data. The data contract is synthetic by design.
 
 ## Background
 
-Coasty Rescue was originally built for [Coasty's Computer-Use Workflow Challenge](https://coasty.ai/docs) — a public contest asking builders to ship the most creative, computer-use-driven workflow they could. The challenge gave it the seed motivation: **prove that an agent can survive a deliberately adversarial UI mid-task**. That motivation outlasted the event itself — the project has stayed useful as a reference for anyone building Coasty-powered workflows of their own.
+PortalSentry was originally built for [Coasty's Computer-Use Workflow Challenge](https://coasty.ai/docs) — a public contest asking builders to ship the most creative, computer-use-driven workflow they could. The challenge gave it the seed motivation: **prove that an agent can survive a deliberately adversarial UI mid-task**. That motivation outlasted the event itself — the project has stayed useful as a reference for anyone building computer-use workflows of their own.
+
+For a rehearsed, click-by-click interview/demo walkthrough, see [`docs/DEMO.md`](./docs/DEMO.md).
 
 See [`docs/architecture.md`](./docs/architecture.md) for the deep dive.
 

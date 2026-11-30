@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useRunStore } from "@/lib/store";
-import { buildSimPlan, buildSimSubmitPlan, launchCoastyTask } from "@/lib/coasty";
+import { buildSimPlan, buildSimSubmitPlan } from "@/lib/coasty";
 import { getPatient, portalFieldsFor } from "@/lib/data";
 import type { SimStep } from "@/lib/coasty";
 import type { RunPhase } from "@/lib/types";
@@ -94,12 +94,6 @@ export function useSimRunner() {
       // snapshot the form so the approval gate can show it
       const fields = portalFieldsFor(patient);
       store.setFormSnapshot(Object.fromEntries(fields.map((f) => [f.key, f.value])));
-
-      try {
-        await launchCoastyTask(patient); // no-op in sim mode, real call in live mode
-      } catch {
-        // fall back to sim even if live launch fails
-      }
 
       const plan = buildSimPlan(patient);
       playPlan(plan, patientId);

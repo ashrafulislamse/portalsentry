@@ -1,6 +1,17 @@
 # Changelog
 
-All notable changes to Coasty Rescue are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+All notable changes to PortalSentry are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Changed
+- Renamed the product from **Coasty Rescue** to **PortalSentry** across README, docs, metadata, assets, and UI.
+- **Live mode rewritten against the real Coasty REST API** (`https://coasty.ai/v1`):
+  - Provision a managed Linux desktop (`POST /v1/machines`), then start a durable agent run (`POST /v1/runs`) with `on_awaiting_human: "pause"` — the human-approval gate is now enforced by the API, not the UI.
+  - Human approval resumes the paused run via `POST /v1/runs/{id}/resume`; cancel tears the run and machine down (`DELETE /v1/machines/{id}`), with a 60-minute machine TTL as backstop.
+  - Mission Control polls a stateless `GET /api/run/[id]/status` (run status + new log steps + new screenshot frames via client-side cursors) instead of holding a 5-minute SSE stream open — required for Vercel serverless.
+  - The reference number is parsed from the run result `summary` (the trajectory tail) instead of non-existent `result.reference_number` fields — and no longer from the submitted task text, which contains an example ref and could report a wrong number.
+  - Fixed the live client base URL (`api.coasty.ai` → `coasty.ai`) and removed the invalid `/v1/tasks` `{prompt, urls}` request shape.
 
 ## [2.0.0] — 2026-08
 

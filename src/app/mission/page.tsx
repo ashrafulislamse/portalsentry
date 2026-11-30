@@ -9,7 +9,7 @@ import { useRunStore } from "@/lib/store";
 import { useLiveStream } from "@/lib/use-live-stream";
 import { getPatient, portalFieldsFor, patients } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { coastyModePublic } from "@/lib/coasty";
+import { coastyModePublic, type CoastyMode } from "@/lib/coasty";
 import type { RunPhase } from "@/lib/types";
 import {
   Zap,
@@ -83,7 +83,7 @@ export default function MissionControlPage() {
                 className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-4 text-[13px] font-medium text-white shadow-sm transition-all hover:bg-brand-hover active:translate-y-px"
               >
                 <Zap className="size-4" strokeWidth={2} />
-                {isComplete || isFailed ? "Run Again" : "Launch Coasty Rescue"}
+                {isComplete || isFailed ? "Run Again" : "Launch PortalSentry"}
               </button>
             ) : (
               <div className="flex items-center gap-1.5">
@@ -197,7 +197,9 @@ export default function MissionControlPage() {
               <Eye className="mt-0.5 size-3 shrink-0" strokeWidth={1.75} />
               {coastyModePublic === "live"
                 ? "Live Coasty API — real computer-use run on a cloud desktop."
-                : "Sim mode — choreographed demo. Set COASTY_API_KEY for live runs."}
+                : coastyModePublic === "test"
+                  ? "Coasty sandbox — real run lifecycle, mocked VM, $0 billing."
+                  : "Sim mode — choreographed demo. Set COASTY_API_KEY for live runs."}
             </div>
           </div>
 
@@ -428,7 +430,7 @@ function LiveBrowserView({
 }: {
   screenshot: string | null;
   phase: RunPhase;
-  mode: "live" | "sim";
+  mode: CoastyMode;
 }) {
   const isLive = phase !== "idle";
   const isSubmitting = phase === "submitting";
@@ -455,7 +457,11 @@ function LiveBrowserView({
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
           <Monitor className="size-3.5" strokeWidth={1.75} />
-          {mode === "live" ? "Coasty live browser" : "Sim browser preview"}
+          {mode === "live"
+            ? "Coasty live browser"
+            : mode === "test"
+              ? "Coasty sandbox browser"
+              : "Sim browser preview"}
         </span>
         <div className="flex items-center gap-1.5">
           {mode === "live" ? (
@@ -463,13 +469,18 @@ function LiveBrowserView({
               <span className="size-1.5 rounded-full bg-success live-pulse" />
               LIVE
             </span>
+          ) : mode === "test" ? (
+            <span className="flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium text-brand">
+              <span className="size-1.5 rounded-full bg-brand" />
+              TEST
+            </span>
           ) : (
             <span className="flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-medium text-warning">
               <span className="size-1.5 rounded-full bg-warning" />
               SIM
             </span>
           )}
-          {isLive && !isComplete && !isFailed && mode === "live" && (
+          {isLive && !isComplete && !isFailed && mode !== "sim" && (
             <span className="flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium text-brand">
               <span className="size-1.5 rounded-full bg-brand live-pulse" />
               Coasty is seeing this
@@ -509,7 +520,7 @@ function LiveBrowserView({
         ) : mode === "sim" && isLive ? (
           // Sim mode without a preview (e.g. early initializing phase)
           <SimPlaceholder phase={phase} />
-        ) : mode === "live" && isLive && !screenshot ? (
+        ) : mode !== "sim" && isLive && !screenshot ? (
           // Live mode but no screenshot yet — Coasty is still provisioning
           <LivePlaceholder phase={phase} />
         ) : isComplete ? (
@@ -696,7 +707,7 @@ function ActionStream({ steps }: { steps: { id: string; actor: string; action: s
           <div className="flex h-full items-center justify-center py-12 text-center text-[12px] text-muted-foreground">
             <div className="flex flex-col items-center gap-2">
               <Sparkles className="size-5 text-muted-foreground/30" strokeWidth={1.5} />
-              Click &ldquo;Launch Coasty Rescue&rdquo; to begin
+              Click &ldquo;Launch PortalSentry&rdquo; to begin
             </div>
           </div>
         )}
@@ -762,11 +773,12 @@ function ActionStream({ steps }: { steps: { id: string; actor: string; action: s
   );
 }
 
-function ActorChip({ actor }: { actor: "coasty" | "human" | "chaos" }) {
+function ActorChip({ actor }: { actor: "coasty" | "human" | "chaos" | "system" }) {
   const cfg = {
     coasty: { label: "AI", cls: "bg-brand/10 text-brand" },
     human: { label: "MD", cls: "bg-[#7aa2ff]/10 text-[#7aa2ff]" },
     chaos: { label: "!", cls: "bg-warning/10 text-warning" },
+    system: { label: "SYS", cls: "bg-muted-foreground/10 text-muted-foreground" },
   }[actor];
   return (
     <span

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { publicBaseUrl } from "@/lib/url";
+import { coastyMode } from "@/lib/coasty";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +26,14 @@ export async function GET() {
       NODE_ENV: process.env.NODE_ENV ?? null,
     },
     coasty_mode: {
-      server: process.env.COASTY_API_KEY ? "live" : "sim",
+      server: coastyMode,
+      key_kind: process.env.COASTY_API_KEY?.startsWith("sk-coasty-test-")
+        ? "test"
+        : process.env.COASTY_API_KEY
+          ? "live"
+          : null,
       public: process.env.NEXT_PUBLIC_COASTY_MODE ?? null,
-      base_url: process.env.COASTY_API_BASE_URL ?? "https://api.coasty.ai",
+      base_url: process.env.COASTY_API_BASE_URL ?? "https://coasty.ai",
     },
   });
 }

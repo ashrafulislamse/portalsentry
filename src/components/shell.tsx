@@ -101,7 +101,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     className="min-w-0 leading-tight"
                   >
                     <div className="truncate text-[13px] font-semibold tracking-tight">
-                      Coasty Rescue
+                      PortalSentry
                     </div>
                     <div className="truncate text-[10px] text-muted-foreground">
                       Prior Auth Ops
@@ -276,10 +276,14 @@ function TopBar({
           <span
             className={cn(
               "size-1.5 rounded-full",
-              coastyModePublic === "live" ? "bg-success live-pulse" : "bg-warning",
+              coastyModePublic === "live"
+                ? "bg-success live-pulse"
+                : coastyModePublic === "test"
+                  ? "bg-brand"
+                  : "bg-warning",
             )}
           />
-          Coasty {coastyModePublic === "live" ? "connected" : "sim mode"}
+          Coasty {coastyModePublic === "live" ? "connected" : coastyModePublic === "test" ? "sandbox" : "sim mode"}
         </div>
         <button
           onClick={onToggleFullscreen}

@@ -105,20 +105,42 @@ export default function SettingsPage() {
                 <span className="text-[12px] text-muted-foreground">Connection mode</span>
                 <span
                   className={`flex items-center gap-1.5 text-[12px] font-medium ${
-                    coastyModePublic === "live" ? "text-success" : "text-warning"
+                    coastyModePublic === "live"
+                      ? "text-success"
+                      : coastyModePublic === "test"
+                        ? "text-brand"
+                        : "text-warning"
                   }`}
                 >
                   <span
                     className={`size-1.5 rounded-full ${
-                      coastyModePublic === "live" ? "bg-success" : "bg-warning"
+                      coastyModePublic === "live"
+                        ? "bg-success"
+                        : coastyModePublic === "test"
+                          ? "bg-brand"
+                          : "bg-warning"
                     }`}
                   />
-                  coastyModePublic === "live" ? "Live (API key set)" : "Sim mode (no key)"
+                  {coastyModePublic === "live"
+                    ? "Live (API key set)"
+                    : coastyModePublic === "test"
+                      ? "Sandbox (test key — $0 billing)"
+                      : "Sim mode (no key)"}
                 </span>
               </div>
 
-              <SettingField label="API key" value={coastyModePublic === "live" ? "••••••••••••" : "Not set — using sim mode"} mono />
-              <SettingField label="Base URL" value="https://api.coasty.ai" mono />
+              <SettingField
+                label="API key"
+                value={
+                  coastyModePublic === "live"
+                    ? "•••••••••••• (live)"
+                    : coastyModePublic === "test"
+                      ? "•••••••••••• (sandbox)"
+                      : "Not set — using sim mode"
+                }
+                mono
+              />
+              <SettingField label="Base URL" value="https://coasty.ai" mono />
               <SettingField label="Credit balance" value="$100.00" mono />
 
               <div>

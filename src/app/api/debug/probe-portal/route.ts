@@ -21,7 +21,7 @@ export async function GET() {
       method: "GET",
       redirect: "follow",
       headers: {
-        "User-Agent": "CoastyRescueProbe/1.0",
+        "User-Agent": "PortalSentryProbe/1.0",
         // Vercel password protection can be bypassed with the password
         // header if env is set. We do NOT have that header, so we will
         // see the auth wall if it's enabled.

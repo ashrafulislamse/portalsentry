@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Coasty Rescue — first-time GitHub publish script
+# PortalSentry — first-time GitHub publish script
 # ==============================================================================
 # Drops the supply-chain details into a one-shot script that:
 #   1. Initializes git at the project root (one repo, not two).
@@ -18,8 +18,8 @@ set -euo pipefail
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_ROOT"
 
-REPO_NAME="coasty-rescue"
-DESCRIPTION="A healthcare payer portal that fights your automation tools. A computer-use agent that fights back. Coasty Rescue submits prior-auth claims against a deliberately adversarial payer portal — six staged UI mutations mid-task, human-approval gate before submit, full audit trail on the report. Synthetic data only."
+REPO_NAME="portalsentry"
+DESCRIPTION="A healthcare payer portal that fights your automation tools. A computer-use agent that fights back. PortalSentry submits prior-auth claims against a deliberately adversarial payer portal — six staged UI mutations mid-task, human-approval gate before submit, full audit trail on the report. Synthetic data only."
 HOMEPAGE="https://web-two-rouge-80.vercel.app"
 
 echo ">> [1/6] Clean up any leftover web/ subdir + stale node_modules"

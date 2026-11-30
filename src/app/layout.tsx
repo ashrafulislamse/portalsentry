@@ -20,12 +20,12 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Coasty Rescue — Prior Auth That Survives the Chaos",
+  title: "PortalSentry — Prior Auth That Survives the Chaos",
   description:
     "RPA breaks when the payer portal moves a button. Coasty reads the screen, adapts, asks a human before submitting, and files the prior authorization. Built for the Coasty Computer-Use Workflow Challenge.",
   keywords: [
     "coasty",
-    "coasty-rescue",
+    "portalsentry",
     "prior authorization",
     "prior-auth",
     "rpa",
@@ -34,19 +34,19 @@ export const metadata: Metadata = {
     "healthcare",
     "automation",
   ],
-  applicationName: "Coasty Rescue",
-  authors: [{ name: "Coasty Rescue Project" }],
+  applicationName: "PortalSentry",
+  authors: [{ name: "PortalSentry Project" }],
   category: "Health Tech / AI Agents",
   openGraph: {
-    title: "Coasty Rescue — Prior Auth That Survives the Chaos",
+    title: "PortalSentry — Prior Auth That Survives the Chaos",
     description:
       "A healthcare payer portal designed to break every automation tool. Coasty reads the screen, adapts, and asks a human before submitting.",
     type: "website",
-    siteName: "Coasty Rescue",
+    siteName: "PortalSentry",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Coasty Rescue — Prior Auth That Survives the Chaos",
+    title: "PortalSentry — Prior Auth That Survives the Chaos",
     description:
       "RPA breaks when the portal moves a button. Coasty doesn't. A prior-auth workflow that survives a deliberately adversarial payer portal.",
   },

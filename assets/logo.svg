@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Coasty Rescue">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="PortalSentry">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#5e6ad2"/>
@@ -41,7 +41,7 @@
              L 200 144"/>
   </g>
 
-  <!-- Bold lightning bolt — the rescue, the action, the Coasty -->
+  <!-- Bold lightning bolt — the sentry's vigilance, the action -->
   <g transform="translate(118 44) rotate(8)">
     <path d="M 30 0 L 8 60 L 28 60 L 18 100 L 56 36 L 36 36 Z"
           fill="url(#bolt)"

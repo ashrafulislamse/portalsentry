@@ -14,10 +14,17 @@ import { publicBaseUrl } from "./url";
 // API is unreachable, the sim produces the same stream of AgentSteps a real
 // run would, including every chaos recovery.
 
-const COASTY_BASE = process.env.COASTY_API_BASE_URL ?? "https://api.coasty.ai";
 const COASTY_KEY = process.env.COASTY_API_KEY ?? "";
 
-export const coastyMode: "live" | "sim" = COASTY_KEY ? "live" : "sim";
+export type CoastyMode = "live" | "test" | "sim";
+
+// "test" = a sk-coasty-test-* sandbox key: real API lifecycle, mocked VMs,
+// $0 billing. Honest banner matters for the demo — never label it "live".
+export const coastyMode: CoastyMode = COASTY_KEY
+  ? COASTY_KEY.startsWith("sk-coasty-test-")
+    ? "test"
+    : "live"
+  : "sim";
 
 /**
  * Public variant of coastyMode for client code. We package the resolved
@@ -25,9 +32,9 @@ export const coastyMode: "live" | "sim" = COASTY_KEY ? "live" : "sim";
  * file don't depend on `process.env.COASTY_API_KEY` (Next.js only ships
  * NEXT_PUBLIC_* vars to the browser bundle).
  */
-export const coastyModePublic: "live" | "sim" =
-  (process.env.NEXT_PUBLIC_COASTY_MODE as "live" | "sim" | undefined) ??
-  (COASTY_KEY ? "live" : "sim");
+export const coastyModePublic: CoastyMode = (
+  process.env.NEXT_PUBLIC_COASTY_MODE as CoastyMode | undefined
+) ?? coastyMode;
 
 // Public base URL helper — defined in lib/url.ts so it can stay in sync
 // with the version used by live-run.ts. Re-export here for convenience so
@@ -57,26 +64,12 @@ Workflow steps:
 }
 
 // ---- Live Coasty task launch ----
-export async function launchCoastyTask(patient: Patient): Promise<{ runId: string }> {
-  if (coastyMode === "sim") {
-    return { runId: `sim-${Date.now()}` };
-  }
-  const res = await fetch(`${COASTY_BASE}/v1/tasks`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${COASTY_KEY}`,
-    },
-    body: JSON.stringify({
-      prompt: buildMasterPrompt(patient),
-      // Hint the URLs so Coasty opens them directly.
-      urls: [`${publicBaseUrl()}/patient/${patient.id}`],
-    }),
-  });
-  if (!res.ok) throw new Error(`Coasty launch failed: ${res.status} ${await res.text()}`);
-  const data = await res.json();
-  return { runId: data.id ?? data.runId ?? `live-${Date.now()}` };
-}
+// The real launch path lives in ./live-run (startLiveRun) — it provisions a
+// managed machine and starts a durable /v1/runs agent run, which is what
+// preserves the human-approval gate. /api/run/start routes there in live
+// mode; this module only owns the sim plan.
+export { startLiveRun } from "./live-run";
+export type { LiveStartResult } from "./live-run";
 
 // ============================================================
 // SIM MODE — choreographed agent step stream.

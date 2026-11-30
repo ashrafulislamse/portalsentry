@@ -1,4 +1,4 @@
-// Shared domain types for Coasty Rescue.
+// Shared domain types for PortalSentry.
 // All patient data is SYNTHETIC — no real PHI. See README.
 
 export type Posture = "ops" | "clinical" | "legacy";
@@ -103,7 +103,7 @@ export type RunPhase =
 export interface AgentStep {
   id: string;
   ts: string; // ISO
-  actor: "coasty" | "human" | "chaos";
+  actor: "coasty" | "human" | "chaos" | "system";
   phase: RunPhase;
   action: string;
   result: string;

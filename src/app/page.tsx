@@ -36,7 +36,7 @@ export default function HomePage() {
             <div className="flex size-7 items-center justify-center rounded-md bg-brand text-white">
               <Zap className="size-4" strokeWidth={2.25} />
             </div>
-            <span className="text-[14px] font-semibold tracking-tight">Coasty Rescue</span>
+            <span className="text-[14px] font-semibold tracking-tight">PortalSentry</span>
           </Link>
           <nav className="flex items-center gap-1 text-[13px] text-muted-foreground">
             <Link href="/dashboard" className="rounded-md px-3 py-1.5 transition-colors hover:bg-accent hover:text-foreground">
