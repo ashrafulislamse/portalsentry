@@ -38,7 +38,7 @@ export function publicBaseUrl(): string {
   // Hard-coded production URL — deliberately pinned. The Coasty agent
   // must always reach a working route from the live deployment.
   // Update this if the production hostname ever changes.
-  const HARDCODED_PROD = "https://coasty-rescue.vercel.app";
+  const HARDCODED_PROD = "https://portalsentry.vercel.app";
   if (process.env.VERCEL) {
     return HARDCODED_PROD;
   }
