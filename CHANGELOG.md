@@ -2,6 +2,22 @@
 
 All notable changes to PortalSentry are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.3.0] — 2026-12-01
+
+The permanent-infrastructure release: production URLs on the project's own domain, no more rotating tunnel addresses.
+
+### Added
+- **Permanent showcase domains** — `portalsentry.ashrafulislam.dev` (self-hosted app), `runner.ashrafulislam.dev` (browser-use runner, `GET /health` open), and `hackentry.ashrafulislam.dev` (HackEntry Pages site). 
+- `showcase-proxy/` — a single Cloudflare Worker fronting all three hostnames. Worker custom domains auto-create the zone DNS; the worker tags each request with a secret `X-Showcase-Route` header and forwards to the VPS's Traefik (port 80), which routes on that header to the app or the runner. The runner never gets a public port; requests without the secret header die at Traefik with a 404.
+- Origin addressing uses `157.245.154.46.nip.io` because Cloudflare Workers reject bare-IP port-80 fetches (error 1003), and the `Host` header must be stripped before the origin fetch (Workers route subrequests by it — first deploy looped back into the zone).
+- Traefik dynamic config on the box (`/data/coolify/proxy/dynamic/showcase.toml`, file provider hot-reload) plus a scoped ufw rule allowing only the Docker bridge subnet to reach host port 3000.
+- Vercel production env wired for vps mode (`VPS_RUNNER_URL=https://runner.ashrafulislam.dev` + `VPS_RUNNER_KEY`); the Pages project `RUNNER_URL` secret updated to match. Both verified live; an end-to-end run was executed through the proxy (`POST /runs` → `succeeded`).
+
+### Changed
+- The public demo at [portalsentry.vercel.app](https://portalsentry.vercel.app) switched from Coasty sandbox (test) mode to **vps mode** — it drives the self-hosted runner and keeps the sim as the fallback, so $0 per run with no third-party dependency.
+- Retired the temporary `trycloudflare.com` quick tunnels (systemd `hackentry-tunnel` / `portalsentry-tunnel` on the VPS); the named tunnel connector `ashraful-showcase` stays healthy as a fallback path.
+- hackentry runner code synced with the deployed container (priorauth mode, `reset_browser()` between runs, `AGENT_MAX_TOKENS` headroom) and committed to the repo.
+
 ## [2.2.0] — 2026-11-30
 
 The self-hosted brain release: PortalSentry can now drive its own browser-use runner on a VPS — same app, same UI, same audit contract, $0 per run.

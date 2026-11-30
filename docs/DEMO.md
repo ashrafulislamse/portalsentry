@@ -1,13 +1,15 @@
 # PortalSentry — Interview Demo Script
 
 > 5-minute walkthrough. Every page verified working. Locally it runs in **sim mode**
-> (deterministic, $0, never breaks mid-demo); the deployed site at
-> [portalsentry.vercel.app](https://portalsentry.vercel.app) runs **sandbox (test) mode** —
-> the real Coasty run lifecycle at $0 — with automatic sim fallback if the
-> Coasty API is unreachable. A second deployment on the project VPS runs
-> **vps mode**: the app drives a self-hosted browser-use runner (headful
-> Chromium, GLM brain via Fireworks) — same UI, same audit trail, $0 per run.
-> 
+> (deterministic, $0, never breaks mid-demo). The deployed site at
+> [portalsentry.vercel.app](https://portalsentry.vercel.app) runs **vps mode**:
+> it drives the self-hosted browser-use runner at
+> [runner.ashrafulislam.dev](https://runner.ashrafulislam.dev) (headful
+> Chromium, GLM brain via Fireworks) — real browsing, real chaos survival,
+> $0 per run — with automatic sim fallback if the runner is unreachable.
+> A self-hosted copy of the app lives at
+> [portalsentry.ashrafulislam.dev](https://portalsentry.ashrafulislam.dev) —
+> same UI, same audit trail.
 > ---
 
 ## The 30-second pitch (memorize)
@@ -116,13 +118,13 @@ Compare with 38 minutes of staff time.
 **"What happens when it's done?"** — Reference number + full report, and the
 queue status flips to Submitted automatically.
 
-**"Is the demo real?"** — Be direct: "The deployed demo at portalsentry.vercel.app runs the real Coasty sandbox lifecycle at $0, and falls back to a choreographed sim when their API is down — it never breaks in front of you. The live integration is in `live-run.ts` — same UI, same contract. And there's a second deployment on my own VPS driving a self-hosted browser-use runner with a GLM brain — same UI, same audit trail, $0 per run." Also worth naming: the runner-side fixes that make reasoning LLMs work (`max_tokens` 8192 so structured output never truncates; `llm_timeout` 180s so GLM thinking doesn't time out).
+**"Is the demo real?"** — Be direct: "The deployed demo at portalsentry.vercel.app drives a real self-hosted browser-use runner at runner.ashrafulislam.dev — a real Chromium on my own VPS with a GLM brain, $0 per run — and falls back to a choreographed sim when the runner is unreachable, so it never breaks in front of you. The live integration is in `vps-run.ts` — same UI, same contract. There's also a self-hosted copy of the app at portalsentry.ashrafulislam.dev." Also worth naming: the runner-side fixes that make reasoning LLMs work (`max_tokens` 8192 so structured output never truncates; `llm_timeout` 180s so GLM thinking doesn't time out).
 
 ---
 
 ## Emergency fallbacks
 
 - **Wifi dies:** everything is client-side in sim mode — localhost works offline.
-- **Coasty API down mid-demo:** the VPS deployment runs browser-use with a GLM brain at $0 — switch screens, launch there. Local sim also still works offline.
+- **Runner down mid-demo:** the deployed app degrades to the choreographed sim automatically and flags it honestly; a self-hosted app copy at portalsentry.ashrafulislam.dev is a second live option, and local sim still works offline.
 - **Time cut to 2 minutes:** dashboard → mission control launch → approval gate → report. Skip the rest.
-- **They want live proof:** the deployed site runs the real sandbox lifecycle — or record a live run once the Coasty API is reachable.
+- **They want live proof:** launch a run at portalsentry.vercel.app — it drives the real VPS browser through runner.ashrafulislam.dev — or point at the self-hosted instance.

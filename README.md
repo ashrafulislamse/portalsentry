@@ -84,7 +84,7 @@ PortalSentry runs in **four modes with one contract** — the UI, the API routes
 | **test** | `sk-coasty-test-*` key | Real API lifecycle against Coasty's sandbox — mocked VMs, deterministic runs, CI-safe | $0 |
 | **live** | `sk-coasty-live-*` key | Real run on a managed Coasty cloud desktop | ~$0.05/step |
 
-**The public deployment at [portalsentry.vercel.app](https://portalsentry.vercel.app) runs in sandbox (test) mode** — the real Coasty run lifecycle at $0 — and automatically degrades to the choreographed sim whenever the Coasty API is unreachable, so the demo always completes. The same app can also be pointed at the self-hosted runner (vps mode) by setting two env vars — see [Self-hosted runner mode](#self-hosted-runner-mode-vps).
+**The public deployment at [portalsentry.vercel.app](https://portalsentry.vercel.app) runs in vps mode** — it drives the self-hosted browser-use runner at [runner.ashrafulislam.dev](https://runner.ashrafulislam.dev) ($0 per run) and automatically degrades to the choreographed sim whenever the runner is unreachable, so the demo always completes. A self-hosted copy of the app lives at [portalsentry.ashrafulislam.dev](https://portalsentry.ashrafulislam.dev); the same app can also run against Coasty (test/live) or the sim with zero env vars — see [Self-hosted runner mode](#self-hosted-runner-mode-vps).
 
 ### Sim mode (no key set)
 
@@ -116,6 +116,8 @@ VPS_RUNNER_KEY=<same value as the runner's RUNNER_KEY>
 The runner is a small FastAPI service that pairs [browser-use](https://github.com/browser-use/browser-use) with a headful Chromium under Xvfb and any LiteLLM-compatible model (we use Fireworks GLM Flash). It exposes a Coasty-shaped contract — `POST /runs`, `GET /runs/{id}`, `GET /runs/{id}/screenshot`, `POST /runs/{id}/resume`, `DELETE /runs/{id}` — so the status, approval-gate, screenshot-stream, and audit-mirror code paths are shared with the managed provider. The human-approval pause is enforced inside the runner's agent prompt: the agent must emit `await human approval` before Submit, and the run stalls until `/resume` is called.
 
 Run ids are prefixed `vps-…` and the UI honestly relabels itself: the browser pane says **browser-use VPS browser**, the status pill reads **Runner self-hosted**, and the audit report credits steps to **browser-use** instead of Coasty.
+
+This exact setup runs live: the production runner is at [runner.ashrafulislam.dev](https://runner.ashrafulislam.dev) and a self-hosted app instance at [portalsentry.ashrafulislam.dev](https://portalsentry.ashrafulislam.dev) — both fronted by a Cloudflare Worker → Traefik relay on the VPS (see `showcase-proxy/`), so the browser-use agent stays on private hardware while the URLs stay permanent.
 
 ## Quick start
 
@@ -226,7 +228,7 @@ Two things matter most for production:
 1. **Vercel Authentication must be OFF** for the production deployment. Project → Settings → Protection → Authentication → off — otherwise the Coasty agent hits a login wall instead of your portal.
 2. All sim-mode behavior works without any secret — the choreographed run completes end-to-end on a brand-new deploy.
 
-The production deployment lives at **[portalsentry.vercel.app](https://portalsentry.vercel.app)**.
+The production deployment lives at **[portalsentry.vercel.app](https://portalsentry.vercel.app)** (vps mode — self-hosted runner, sim fallback). A self-hosted instance of the same app runs at **[portalsentry.ashrafulislam.dev](https://portalsentry.ashrafulislam.dev)**.
 
 ```sh
 npx vercel --prod --yes
